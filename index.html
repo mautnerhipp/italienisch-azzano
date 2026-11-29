@@ -49,6 +49,7 @@ main{min-height:60vh}
 .hero{background:linear-gradient(135deg,var(--paper),#FCEBC4)}
 .hero h2{font-size:2rem}
 .muted{color:#7a6552; font-size:.92rem}
+a{color:var(--terra); overflow-wrap:anywhere}
 .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:.6rem 0}
 .row.center{justify-content:center}
 .btn{
@@ -156,6 +157,7 @@ header .who{margin:0; color:var(--habit); font-size:.95rem; overflow-wrap:anywhe
   <footer>
     <div>Pace e bene! · Name und Fortschritt werden nur in diesem Browser gespeichert.</div>
     <button class="btn small" id="reset" type="button">Fortschritt zurücksetzen</button>
+    <button class="btn small" id="imprint" type="button">Impressum</button>
     <button class="btn small" id="privacy" type="button">Datenschutz &amp; meine Daten</button>
   </footer>
 </div>
@@ -478,15 +480,16 @@ function renderNav(){
   }));
 }
 function show(id){
-  var t=TABS.concat(PRIVACY).filter(function(x){return x.id===id;})[0]||TABS[0];
+  var t=TABS.concat(PRIVACY,IMPRINT).filter(function(x){return x.id===id;})[0]||TABS[0];
   curTab=t.id;
   try{ speechSynthesis.cancel(); }catch(e){}
   document.getElementById('back').replaceChildren();
   renderNav(); view.replaceChildren(); t.fn(view);
   window.scrollTo(0,0);
-  if(t!==PRIVACY){ S.tab=t.id; S.y=0; save(); }
+  if(TABS.indexOf(t)>-1){ S.tab=t.id; S.y=0; save(); }
 }
 var PRIVACY={id:'privacy',label:'Datenschutz',fn:vPrivacy};
+var IMPRINT={id:'imprint',label:'Impressum',fn:vImprint};
 
 /* ---------- Start ---------- */
 function nameCard(){
@@ -941,6 +944,22 @@ function vList(v){
   draw();
 }
 
+/* ---------- Impressum ---------- */
+var MAIL='Mautner@Mautner.de';
+function mail(){ return h('a',{href:'mailto:'+MAIL},MAIL); }
+function address(){
+  return h('p',null,'Thomas Mautner-Hipp',h('br'),'Ludwigstraße 29',h('br'),'72805 Lichtenstein',h('br'),'Deutschland');
+}
+function vImprint(v){
+  v.appendChild(h('h2',null,'Impressum'));
+  v.appendChild(h('section',{class:'card'},
+    h('h3',null,'Angaben gemäß § 5 DDG'),
+    address(),
+    h('p',null,'E-Mail: ',mail(),h('br'),'Telefon: ',h('a',{href:'tel:+4915774199390'},'+49 1577 41 99 390'))
+  ));
+  v.appendChild(h('div',{class:'row'},btn('Zurück zum Start',function(){show('home');})));
+}
+
 /* ---------- Datenschutz ---------- */
 function vPrivacy(v){
   var armed=false;
@@ -950,15 +969,36 @@ function vPrivacy(v){
   },'primary');
   v.appendChild(h('h2',null,'Datenschutz & meine Daten'));
   v.appendChild(h('section',{class:'card'},
+    h('h3',null,'Verantwortlicher'),
+    address(),
+    h('p',null,'E-Mail: ',mail())
+  ));
+  v.appendChild(h('section',{class:'card'},
     h('h3',null,'Was gespeichert wird'),
     h('p',null,'Im lokalen Speicher deines Browsers (localStorage): dein frei gewählter Nutzername (falls du einen angibst), Punkte, gelernte Wörter und der Zwischenstand der Übungen, einschließlich deines Suchbegriffs in der Wortliste und der letzten Seitenposition.'),
-    h('p',null,'Diese Lernseite schickt davon nichts an einen Server. Sie setzt keine Cookies, nutzt kein Tracking und lädt nichts von Drittanbietern. Die Speicherung dient allein dazu, dass du dort weitermachen kannst, wo du aufgehört hast.')
+    h('p',null,'Diese Lernseite schickt davon nichts an einen Server. Sie setzt keine Cookies, nutzt kein Tracking und lädt nichts von Drittanbietern. Die Speicherung dient allein dazu, dass du dort weitermachen kannst, wo du aufgehört hast.'),
+    h('p',null,'Die Angaben sind freiwillig. Sie bleiben gespeichert, bis du sie hier löschst oder dein Browser sie entfernt. Rechtsgrundlage für das Speichern und Auslesen auf deinem Gerät ist § 25 Abs. 2 Nr. 2 TDDDG: Es ist erforderlich, um die von dir gewünschte Funktion bereitzustellen. Soweit dabei personenbezogene Daten verarbeitet werden, geschieht das auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO; unser Interesse ist ein Lernangebot, bei dem du weitermachen kannst.')
   ));
   v.appendChild(h('section',{class:'card'},
     h('h3',null,'Gut zu wissen'),
     h('p',null,'Der Stand gilt nur für diesen Browser auf diesem Gerät. Wer denselben Browser benutzt, sieht ihn auch. Im privaten Modus, beim Löschen der Browserdaten oder (z. B. bei Safari) nach längerer Pause kann er verloren gehen.'),
-    h('p',null,'Die Seite wird über GitHub Pages ausgeliefert. Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse; Näheres steht in der Datenschutzerklärung von GitHub.'),
     h('p',null,'Beim Anhören nutzt die Seite die Sprachausgabe deines Browsers, möglichst mit einer Stimme auf dem Gerät. Manche Browser verwenden dafür einen Online-Dienst; übergeben werden nur die italienischen Kurstexte, nie dein Name.')
+  ));
+  v.appendChild(h('section',{class:'card'},
+    h('h3',null,'Hosting bei GitHub Pages'),
+    h('p',null,'Die Seite wird über GitHub Pages ausgeliefert (GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande, und GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA). Beim Aufruf verarbeitet GitHub technische Daten, insbesondere deine IP-Adresse, um die Seite auszuliefern und den Betrieb abzusichern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser Interesse ist die sichere und zuverlässige Bereitstellung der Seite.'),
+    h('p',null,'Dabei können Daten in die USA übermittelt werden. GitHub ist nach eigenen Angaben nach dem EU-U.S. Data Privacy Framework zertifiziert. Wie lange GitHub Daten speichert, steht in der ',
+      h('a',{href:'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',rel:'noopener noreferrer',target:'_blank'},'Datenschutzerklärung von GitHub'),'.')
+  ));
+  v.appendChild(h('section',{class:'card'},
+    h('h3',null,'Kontakt'),
+    h('p',null,'Wenn du uns schreibst oder anrufst, verwenden wir deine Angaben nur, um dein Anliegen zu bearbeiten (Art. 6 Abs. 1 lit. b oder f DSGVO), und löschen sie, sobald sie dafür nicht mehr nötig sind und keine gesetzlichen Aufbewahrungspflichten bestehen.')
+  ));
+  v.appendChild(h('section',{class:'card'},
+    h('h3',null,'Deine Rechte'),
+    h('p',null,'Du hast im Rahmen der gesetzlichen Voraussetzungen das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit (Art. 15 bis 18 und 20 DSGVO).'),
+    h('p',null,h('b',null,'Widerspruchsrecht: Verarbeitungen auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO).')),
+    h('p',null,'Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel beim Landesbeauftragten für den Datenschutz und die Informationsfreiheit Baden-Württemberg. Eine automatisierte Entscheidungsfindung findet nicht statt.')
   ));
   v.appendChild(h('section',{class:'card'},
     h('h3',null,'Deine Daten auf diesem Gerät'),
@@ -975,6 +1015,7 @@ rs.addEventListener('click',function(){
   var name=S.name; S=blank(); S.name=name; save(); header(); armed=false; rs.textContent='Fortschritt zurücksetzen'; show('home');
 });
 document.getElementById('privacy').addEventListener('click',function(){ show('privacy'); });
+document.getElementById('imprint').addEventListener('click',function(){ show('imprint'); });
 
 /* Seitenposition merken */
 var timer=null;
