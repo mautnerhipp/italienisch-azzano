@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Italienisch mit Franziskus</title>
 <style>
 :root{
@@ -126,12 +128,13 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px so
 .tbl th{text-align:left; color:var(--habit); border-bottom:2px solid var(--sand); padding:6px 4px; font-size:.85rem; text-transform:uppercase; letter-spacing:.4px}
 .tbl td{padding:6px 4px; border-bottom:1px dashed var(--sand); vertical-align:top}
 .tbl td.k{color:var(--ok); text-align:center}
-input[type=search]{font:inherit; padding:.55rem .9rem; border-radius:999px; border:2px solid var(--sand); background:#FFFDF6; width:100%; max-width:340px}
+input[type=search],input[type=text]{font:inherit; padding:.55rem .9rem; border-radius:999px; border:2px solid var(--sand); background:#FFFDF6; width:100%; max-width:340px}
 .callout{background:var(--sky-soft); border-left:5px solid var(--sky); border-radius:10px; padding:10px 14px; margin:.8rem 0; font-size:.97rem}
 .spark{position:fixed; z-index:50; pointer-events:none; font-size:1.3rem; animation:rise .95s ease-out forwards}
 @keyframes rise{from{transform:translateY(0) scale(.7); opacity:1}to{transform:translateY(-70px) scale(1.2); opacity:0}}
 footer{margin-top:24px; text-align:center; color:#7a6552; font-size:.88rem}
-footer .btn{margin-top:6px}
+footer .btn{margin:6px 3px 0}
+header .who{margin:0; color:var(--habit); font-size:.95rem; overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
 @media(max-width:520px){header h1{font-size:1.7rem} header .sunbox{width:58px;height:58px} .prompt{font-size:1.7rem} .flash .big{font-size:1.9rem}}
 </style>
@@ -143,14 +146,17 @@ footer .btn{margin-top:6px}
     <div>
       <h1 class="serif">Piano piano</h1>
       <p class="sub">Italienisch mit Franziskus von Assisi</p>
+      <p class="who" id="who"></p>
     </div>
     <div class="stats" aria-live="polite"><b id="pts">0</b><span id="lvl">Alba</span><br><span id="kn">0/100 Wörter</span></div>
   </header>
   <nav id="nav" aria-label="Module"></nav>
+  <div id="back" aria-live="polite"></div>
   <main id="view"><noscript>Bitte JavaScript aktivieren, damit das Lernmodul läuft.</noscript></main>
   <footer>
-    <div>Pace e bene! · Fortschritt wird nur in diesem Browser gespeichert.</div>
-    <button class="btn small" id="reset">Fortschritt zurücksetzen</button>
+    <div>Pace e bene! · Name und Fortschritt werden nur in diesem Browser gespeichert.</div>
+    <button class="btn small" id="reset" type="button">Fortschritt zurücksetzen</button>
+    <button class="btn small" id="privacy" type="button">Datenschutz &amp; meine Daten</button>
   </footer>
 </div>
 
@@ -385,7 +391,9 @@ function speak(t){
     var u=new SpeechSynthesisUtterance(String(t).replace(/[{}]/g,''));
     u.lang='it-IT'; u.rate=.85;
     var vs=speechSynthesis.getVoices();
-    for(var i=0;i<vs.length;i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf('it')===0){ u.voice=vs[i]; break; } }
+    var it=vs.filter(function(x){ return x.lang && x.lang.toLowerCase().indexOf('it')===0; });
+    var voice=it.filter(function(x){ return x.localService; })[0]||it[0];
+    if(voice) u.voice=voice;
     speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -393,10 +401,34 @@ function btn(label,fn,cls){ return h('button',{class:'btn '+(cls||''),type:'butt
 function ear(txt){ return h('button',{class:'btn small',type:'button','aria-label':'Anhören',title:'Anhören',onclick:function(e){e.stopPropagation(); speak(txt);}},'🔊'); }
 
 /* ---------- Fortschritt ---------- */
-var KEY='piano-piano-v1';
-var S={pts:0,known:{}};
-try{ var x=JSON.parse(localStorage.getItem(KEY)); if(x&&typeof x==='object'){ S.pts=x.pts|0; S.known=x.known||{}; } }catch(e){}
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+var KEY='piano-piano-v1', NAME_MAX=20;
+function blank(){ return {pts:0,known:{},name:null,tab:'home',y:0,m:{}}; }
+var S=blank();
+try{
+  var x=JSON.parse(localStorage.getItem(KEY));
+  if(x&&typeof x==='object'){
+    S.pts=x.pts|0; S.known=x.known||{};
+    if(typeof x.name==='string') S.name=x.name.slice(0,NAME_MAX);
+    if(typeof x.tab==='string') S.tab=x.tab;
+    S.y=x.y|0;
+    if(x.m&&typeof x.m==='object') S.m=x.m;
+  }
+}catch(e){}
+/* Ohne Inhalt wird nichts gespeichert, ein vorhandener Eintrag wird entfernt. */
+function hasData(){ return S.name!==null||S.pts>0||Object.keys(S.known).length>0||Object.keys(S.m).length>0; }
+var canStore=true;
+function save(){
+  try{ if(hasData()) localStorage.setItem(KEY,JSON.stringify(S)); else localStorage.removeItem(KEY); }
+  catch(e){ canStore=false; }
+}
+function keep(mod,state){ S.m[mod]=state; save(); }
+function drop(mod){ delete S.m[mod]; save(); }
+var BYID={}; WORDS.forEach(function(w){ BYID[w.id]=w; });
+function ids(a){ return a.map(function(w){return w.id;}); }
+/* gespeicherte IDs -> Wörter; null, falls sich der Wortschatz geändert hat */
+function words(a){ if(!Array.isArray(a)||!a.length) return null; var r=a.map(function(i){return BYID[i];}); return r.every(Boolean)?r:null; }
+function isIndex(i,len){ return typeof i==='number'&&i%1===0&&i>=0&&i<len; }
+function isCat(c){ return c==='all'||!!catOf(c); }
 function rays(){ return Math.min(12,Math.floor(S.pts/8)); }
 function sunSVG(n){
   var r='';
@@ -410,6 +442,7 @@ function header(){
   document.getElementById('pts').textContent=S.pts+' ☀';
   document.getElementById('lvl').textContent=LEVELS[rays()];
   document.getElementById('kn').textContent=Object.keys(S.known).length+'/'+WORDS.length+' Wörter gelernt';
+  document.getElementById('who').textContent=S.name?'Ciao, '+S.name+'!':'';
 }
 function burst(el){
   try{
@@ -445,16 +478,45 @@ function renderNav(){
   }));
 }
 function show(id){
-  curTab=id;
+  var t=TABS.concat(PRIVACY).filter(function(x){return x.id===id;})[0]||TABS[0];
+  curTab=t.id;
   try{ speechSynthesis.cancel(); }catch(e){}
-  var t=TABS.filter(function(x){return x.id===id;})[0];
+  document.getElementById('back').replaceChildren();
   renderNav(); view.replaceChildren(); t.fn(view);
   window.scrollTo(0,0);
+  if(t!==PRIVACY){ S.tab=t.id; S.y=0; save(); }
 }
+var PRIVACY={id:'privacy',label:'Datenschutz',fn:vPrivacy};
 
 /* ---------- Start ---------- */
+function nameCard(){
+  var box=h('section',{class:'card'});
+  function shown(){
+    box.replaceChildren(
+      h('h3',null,S.name?'Ciao, '+S.name+'!':'Du lernst ohne Namen.'),
+      h('p',{class:'muted'},'Dein Zwischenstand wird auf diesem Gerät gespeichert.'),
+      btn(S.name?'Namen ändern':'Namen wählen',edit,'small')
+    );
+  }
+  function edit(){
+    var input=h('input',{type:'text',id:'nick',maxlength:NAME_MAX,autocomplete:'off',placeholder:'z. B. Girasole'});
+    input.value=S.name||'';
+    function set(n){ S.name=n; save(); header(); shown(); }
+    box.replaceChildren(
+      h('h3',null,h('label',{for:'nick'},'Wie sollen wir dich nennen?')),
+      h('p',{class:'muted'},'Freiwillig. Nimm am besten einen Spitznamen statt deines echten Namens. Er bleibt in diesem Browser: kein Konto, kein Passwort, keine E-Mail.'),
+      h('form',{class:'row',onsubmit:function(e){ e.preventDefault(); var n=input.value.trim().slice(0,NAME_MAX); if(n) set(n); else input.focus(); }},
+        input,
+        h('button',{type:'submit',class:'btn primary'},'Speichern'),
+        btn('Ohne Namen',function(){set('');}))
+    );
+  }
+  if(S.name===null) edit(); else shown();
+  return box;
+}
 function vHome(v){
   var tip=pickOne(PH);
+  v.appendChild(nameCard());
   v.appendChild(h('section',{class:'card hero'},
     h('h2',null,'Piano piano si arriva lontano.'),
     h('p',null,'Italienisch in kleinen Happen: 100 Wörter aus fünf Lebenswelten, '+PH.length+' feste Wendungen und der Sonnengesang des Franziskus als roter Faden. Kein Druck, kein Zeitlimit. Jede richtige Antwort lässt einen Sonnenstrahl aufgehen.'),
@@ -489,6 +551,7 @@ function vCards(v){
   function start(){ deck=shuffle(WORDS.filter(function(w){return cat==='all'||w.cat===cat;})); i=0; flip=false; chips(); draw(false); }
   function next(){ i=(i+1)%deck.length; flip=false; draw(false); }
   function draw(anim){
+    keep('cards',{cat:cat,ids:ids(deck),i:i,flip:flip});
     var w=deck[i];
     var done=deck.filter(function(d){return S.known[d.id];}).length;
     var card=h('div',{class:'flash'+(S.known[w.id]?' known':'')+(anim?' flipanim':''),tabindex:'0',role:'button','aria-label':'Karte umdrehen',
@@ -507,7 +570,9 @@ function vCards(v){
       h('div',{class:'row center'},btn('🔊 Hören',function(){speak(w.it);}),btn('↻ Nochmal',next),know)
     );
   }
-  start();
+  var o=S.m.cards, d=o&&words(o.ids);
+  if(d&&isCat(o.cat)&&isIndex(o.i,d.length)){ cat=o.cat; deck=d; i=o.i; flip=!!o.flip; chips(); draw(false); }
+  else start();
 }
 
 /* ---------- Memory ---------- */
@@ -533,12 +598,13 @@ function vMemory(v){
       moves++;
       var a=tiles[open[0]], b=tiles[open[1]];
       if(a.k===b.k){ matched[open[0]]=1; matched[open[1]]=1; open=[]; addPts(1,el); }
-      else { lock=true; draw(); setTimeout(function(){ open=[]; lock=false; draw(); },1000); return; }
+      else { lock=true; draw(); setTimeout(function(){ if(!stage.isConnected) return; open=[]; lock=false; draw(); },1000); return; }
     }
     draw();
   }
   function draw(){
     var n=Object.keys(matched).length, won=n===tiles.length;
+    keep('memory',{cat:cat,t:tiles.map(function(t){return [t.k,t.l];}),done:Object.keys(matched).map(Number),moves:moves});
     stage.replaceChildren(
       h('p',{class:'muted'},'Züge: '+moves+' · Paare: '+(n/2)+' von '+(tiles.length/2)),
       h('div',{class:'mem'},tiles.map(function(t,ix){
@@ -548,13 +614,20 @@ function vMemory(v){
       won? h('div',{class:'card hero'},h('h3',null,'Che meraviglia! Alle Paare gefunden.'),h('p',null,'In '+moves+' Zügen. (Ab 6 Zügen ist perfekt, ab 12 sehr gut.)'),btn('Neue Runde',function(){addPts(3); start();},'primary')) : null
     );
   }
-  start();
+  var o=S.m.memory;
+  if(o&&isCat(o.cat)&&Array.isArray(o.t)&&o.t.length&&o.t.every(function(p){return p&&BYID[p[0]];})&&Array.isArray(o.done)){
+    cat=o.cat; moves=o.moves|0; open=[]; matched={}; lock=false;
+    tiles=o.t.map(function(p){ return {k:p[0],l:p[1]==='it'?'it':'de',t:BYID[p[0]][p[1]==='it'?'it':'de']}; });
+    o.done.forEach(function(ix){ if(isIndex(ix,tiles.length)) matched[ix]=1; });
+    chips(); draw();
+  } else start();
 }
 
 /* ---------- Quiz ---------- */
 function vQuiz(v){
   var mode, qs, qi, score, streak;
   function menu(){
+    drop('quiz');
     v.replaceChildren(
       h('h2',null,'Quiz'),
       h('p',{class:'muted'},'Zehn Fragen pro Runde, ohne Zeitlimit. Bei jeder richtigen Antwort hörst du das Wort.'),
@@ -570,7 +643,9 @@ function vQuiz(v){
     return {w:w,opts:shuffle([w].concat(sample(pool,3)))};
   }
   function go(m){ mode=m; qs=sample(WORDS,10).map(mk); qi=0; score=0; streak=0; ask(); }
+  function store(n){ keep('quiz',{mode:mode,q:qs.map(function(q){return [q.w.id,ids(q.opts)];}),qi:n,score:score,streak:streak}); }
   function ask(){
+    store(qi);
     var q=qs[qi], done=false;
     var lab=function(o){ return mode==='deit'?o.it:o.de; };
     var prompt=mode==='itde'?q.w.it:(mode==='deit'?q.w.de:'🔊 Was hörst du?');
@@ -585,7 +660,9 @@ function vQuiz(v){
       b.classList.add(ok?'ok':'bad');
       if(!ok){ buttons[q.opts.indexOf(q.w)].classList.add('reveal'); }
       buttons.forEach(function(x){x.disabled=true;});
-      if(ok){ score++; streak++; addPts(streak%5===0?2:1,b); } else streak=0;
+      if(ok){ score++; streak++; } else streak=0;
+      store(qi+1);
+      if(ok) addPts(streak%5===0?2:1,b);
       msg.replaceChildren(pickOne(ok?GOOD:BAD)+(ok?'':' Richtig: '+lab(q.w)),h('small',null,q.w.it+' = '+q.w.de+' · '+q.w.s));
       speak(q.w.it);
       nextB.style.display='';
@@ -595,7 +672,8 @@ function vQuiz(v){
       h('div',{class:'bar'},h('i',{style:'width:'+(qi/qs.length*100)+'%'})),
       h('div',{class:'prompt serif'},prompt),
       mode==='hear'? h('div',{class:'row center'},btn('🔊 Nochmal hören',function(){speak(q.w.it);})) : null,
-      h('div',{class:'opts'},buttons), msg, h('div',{class:'row center'},nextB)
+      h('div',{class:'opts'},buttons), msg, h('div',{class:'row center'},nextB),
+      h('div',{class:'row center'},btn('Anderer Modus',menu,'small'))
     );
     if(mode==='hear') speak(q.w.it);
   }
@@ -604,19 +682,37 @@ function vQuiz(v){
     v.replaceChildren(h('div',{class:'card hero'},h('h2',null,score+' von '+qs.length),h('p',null,m),
       h('div',{class:'row'},btn('Nochmal',function(){go(mode);},'primary'),btn('Anderer Modus',menu))));
   }
-  menu();
+  function restore(){
+    var o=S.m.quiz;
+    if(!o||['itde','deit','hear'].indexOf(o.mode)<0||!Array.isArray(o.q)||!o.q.length) return false;
+    var list=o.q.map(function(p){
+      var w=p&&BYID[p[0]], opts=p&&words(p[1]);
+      return w&&opts&&opts.indexOf(w)>-1?{w:w,opts:opts}:null;
+    });
+    if(!list.every(Boolean)||!isIndex(o.qi,list.length+1)) return false;
+    mode=o.mode; qs=list; qi=o.qi; score=o.score|0; streak=o.streak|0;
+    if(qi<qs.length) ask(); else end();
+    return true;
+  }
+  if(!restore()) menu();
 }
 
 /* ---------- Lückentext ---------- */
 function vGap(v){
   var qs, qi, score;
-  function start(){ qs=sample(WORDS,8); qi=0; score=0; ask(); }
+  var sets;
+  function start(){ qs=sample(WORDS,8); sets=qs.map(options); qi=0; score=0; ask(); }
+  function options(w){
+    var pool=[]; WORDS.forEach(function(x){ if(x.cat===w.cat&&x.blank!==w.blank&&pool.indexOf(x.blank)<0) pool.push(x.blank); });
+    return shuffle([w.blank].concat(sample(pool,3)));
+  }
+  function store(n){ keep('gap',{ids:ids(qs),sets:sets,qi:n,score:score}); }
   function ask(){
+    store(qi);
     var w=qs[qi], done=false;
     var parts=w.sq.split(/\{.+?\}/), startCap=parts[0]==='';
     var lab=function(o){ return startCap?cap(o):o; };
-    var pool=[]; WORDS.forEach(function(x){ if(x.cat===w.cat&&x.blank!==w.blank&&pool.indexOf(x.blank)<0) pool.push(x.blank); });
-    var opts=shuffle([w.blank].concat(sample(pool,3)));
+    var opts=sets[qi];
     var gap=h('span',{class:'gap'},'_____');
     var msg=h('div',{class:'msg','aria-live':'polite'});
     var nextB=h('button',{type:'button',class:'btn primary',style:'display:none',onclick:function(){ qi++; if(qi<qs.length) ask(); else end(); }},qi===qs.length-1?'Ergebnis →':'Weiter →');
@@ -628,7 +724,9 @@ function vGap(v){
       if(!ok) buttons[opts.indexOf(w.blank)].classList.add('reveal');
       buttons.forEach(function(x){x.disabled=true;});
       gap.textContent=lab(w.blank); gap.className='gap filled';
-      if(ok){ score++; addPts(1,b); }
+      if(ok) score++;
+      store(qi+1);
+      if(ok) addPts(1,b);
       msg.replaceChildren(pickOne(ok?GOOD:BAD),h('small',null,w.it+' = '+w.de));
       speak(w.s); nextB.style.display='';
     }
@@ -638,7 +736,8 @@ function vGap(v){
       h('div',{class:'bar'},h('i',{style:'width:'+(qi/qs.length*100)+'%'})),
       h('div',{class:'sentence serif'},parts[0],gap,parts[1]||''),
       h('div',{class:'msg'},w.sde),
-      h('div',{class:'opts'},buttons), msg, h('div',{class:'row center'},nextB)
+      h('div',{class:'opts'},buttons), msg, h('div',{class:'row center'},nextB),
+      h('div',{class:'row center'},btn('Neue Runde',start,'small'))
     );
   }
   function end(){
@@ -646,14 +745,19 @@ function vGap(v){
       h('p',null,score>=7?'Perfetto! Du liest Italienisch schon wie ein Einheimischer.':'Bene! Je öfter du Sätze liest, desto leichter fallen die Lücken.'),
       h('div',{class:'row'},btn('Nochmal',start,'primary'))));
   }
-  start();
+  var o=S.m.gap, d=o&&words(o.ids);
+  if(d&&Array.isArray(o.sets)&&d.every(function(w,k){return Array.isArray(o.sets[k])&&o.sets[k].indexOf(w.blank)>-1;})&&isIndex(o.qi,d.length+1)){
+    qs=d; sets=o.sets; qi=o.qi; score=o.score|0; if(qi<qs.length) ask(); else end();
+  } else start();
 }
 
 /* ---------- Artikel ---------- */
 function vArticle(v){
   var N=WORDS.filter(function(w){return w.art;}), qs, qi, score;
   function start(){ qs=sample(N,12); qi=0; score=0; ask(); }
+  function store(n){ keep('article',{ids:ids(qs),qi:n,score:score}); }
   function ask(){
+    store(qi);
     var w=qs[qi], done=false;
     var msg=h('div',{class:'msg','aria-live':'polite'});
     var nextB=h('button',{type:'button',class:'btn primary',style:'display:none',onclick:function(){ qi++; if(qi<qs.length) ask(); else end(); }},qi===qs.length-1?'Ergebnis →':'Weiter →');
@@ -665,7 +769,9 @@ function vArticle(v){
       b.classList.add(ok?'ok':'bad');
       if(!ok) buttons[A.indexOf(w.art)].classList.add('reveal');
       buttons.forEach(function(x){x.disabled=true;});
-      if(ok){ score++; addPts(1,b); }
+      if(ok) score++;
+      store(qi+1);
+      if(ok) addPts(1,b);
       msg.replaceChildren(pickOne(ok?GOOD:BAD)+' → '+w.it,h('small',null,RULE[w.art]));
       speak(w.it); nextB.style.display='';
     }
@@ -676,6 +782,7 @@ function vArticle(v){
       h('div',{class:'prompt serif'},'… '+w.base),
       h('div',{class:'msg'},'('+w.de+')'),
       h('div',{class:'opts',style:'grid-template-columns:repeat(4,1fr)'},buttons), msg, h('div',{class:'row center'},nextB),
+      h('div',{class:'row center'},btn('Neue Runde',start,'small')),
       h('div',{class:'callout'},'Merkhilfe: Das deutsche Geschlecht hilft nur bedingt. „Il sole“ ist männlich, „die Sonne“ weiblich – genau darum nennt Franziskus die Sonne „Bruder“ und den Mond „Schwester“.')
     );
   }
@@ -684,7 +791,9 @@ function vArticle(v){
       h('p',null,score>=10?'Splendido! Die Artikel sitzen.':'Piano piano. Die Regel für „lo“ und „l\'“ ist der häufigste Stolperstein.'),
       h('div',{class:'row'},btn('Nochmal',start,'primary'))));
   }
-  start();
+  var o=S.m.article, d=o&&words(o.ids);
+  if(d&&d.every(function(w){return w.art;})&&isIndex(o.qi,d.length+1)){ qs=d; qi=o.qi; score=o.score|0; if(qi<qs.length) ask(); else end(); }
+  else start();
 }
 
 /* ---------- Phrasen / Wortsalat ---------- */
@@ -703,6 +812,7 @@ function vPhrases(v){
     pool=sh; placed=[]; draw(null);
   }
   function draw(state){
+    keep('phrases',{p:cur[0],order:pool.map(function(x){return x.i;}),placed:placed.map(function(x){return x.i;})});
     var zone=h('div',{class:'zone'+(state==='good'?' good':'')+(state==='bad'?' shake':''),'aria-live':'polite'},
       placed.map(function(p){ return h('button',{type:'button',class:'word',title:'Entfernen',onclick:function(){ if(state==='good') return; p.used=false; placed.splice(placed.indexOf(p),1); draw(null); }},p.t); }));
     game.replaceChildren(
@@ -714,22 +824,46 @@ function vPhrases(v){
       h('div',{class:'row'},ear(cur[0]),btn(state==='good'?'Nächste →':'Anderer Satz',newQ,state==='good'?'primary':''))
     );
   }
+  function solved(){ return placed.map(function(p){return norm(p.t);}).join(' ')===toks.map(norm).join(' '); }
   function check(){
     if(placed.length<toks.length){ draw(null); return; }
-    var ok=placed.map(function(p){return norm(p.t);}).join(' ')===toks.map(norm).join(' ');
+    var ok=solved();
     draw(ok?'good':'bad');
     if(ok){ speak(cur[0]); addPts(2,game); }
   }
-  newQ();
+  function restore(){
+    var o=S.m.phrases, p=o&&PH.filter(function(x){return x[0]===o.p;})[0];
+    if(!p||!Array.isArray(o.order)||!Array.isArray(o.placed)) return false;
+    var t=p[0].split(' ');
+    var valid=function(a){ return a.every(function(i,k){return isIndex(i,t.length)&&a.indexOf(i)===k;}); };
+    if(o.order.length!==t.length||!valid(o.order)||!valid(o.placed)) return false;
+    cur=p; toks=t; pool=o.order.map(function(i){return {t:t[i],i:i,used:false};});
+    placed=o.placed.map(function(i){ var it=pool.filter(function(x){return x.i===i;})[0]; it.used=true; return it; });
+    draw(placed.length<toks.length?null:(solved()?'good':'bad'));
+    return true;
+  }
+  if(!restore()) newQ();
 }
 
 /* ---------- Sonnengesang ---------- */
 function vCantico(v){
   v.appendChild(h('h2',null,'Cantico delle creature'));
   v.appendChild(h('p',null,'Der Sonnengesang in heutigem Italienisch. Lies zuerst, tippe dann auf „Deutsch“. Hörst du die Wiederholungen? „Lodato sii“ trägt das ganze Lied.'));
+  var o=S.m.cantico||{};
+  var shown=Array.isArray(o.shown)?o.shown.filter(function(i){return isIndex(i,STZ.length);}):[];
+  var saved=Array.isArray(o.order)&&o.order.length===GENDER.length&&o.order.every(function(i,k){return isIndex(i,GENDER.length)&&o.order.indexOf(i)===k;})&&isIndex(o.gi,GENDER.length+1);
+  function mix(){ return shuffle(GENDER.map(function(x,i){return i;})); }
+  var order=saved?o.order:mix(), gi=saved?o.gi:0, gs=saved?o.gs|0:0;
+  function store(n){ keep('cantico',{shown:shown,order:order,gi:n,gs:gs}); }
+  var next=gi;
   STZ.forEach(function(s,ix){
-    var de=h('div',{class:'de',style:'display:none'},s[1]), on=false;
-    var tgl=h('button',{type:'button',class:'btn small',onclick:function(){ on=!on; de.style.display=on?'':'none'; tgl.textContent=on?'Deutsch ausblenden':'Deutsch zeigen'; }},'Deutsch zeigen');
+    var on=shown.indexOf(ix)>-1;
+    var de=h('div',{class:'de',style:on?false:'display:none'},s[1]);
+    var tgl=h('button',{type:'button',class:'btn small',onclick:function(){
+      on=!on; de.style.display=on?'':'none'; tgl.textContent=on?'Deutsch ausblenden':'Deutsch zeigen';
+      if(on) shown.push(ix); else shown.splice(shown.indexOf(ix),1);
+      store(next);
+    }},on?'Deutsch ausblenden':'Deutsch zeigen');
     v.appendChild(h('div',{class:'stanza'},
       h('div',{class:'it'},s[0].split('\n').map(function(l){return h('p',null,l);})),
       de,
@@ -738,20 +872,22 @@ function vCantico(v){
   });
   var gbox=h('div',{class:'card'});
   v.appendChild(gbox);
-  var order=shuffle(GENDER), gi=0, gs=0;
   function g(){
+    next=gi; store(gi);
     if(gi>=order.length){
-      gbox.replaceChildren(h('h3',null,'Fratello oder sorella?'),h('p',null,gs+' von '+order.length+' richtig. Franziskus folgt der Grammatik: männliche Wörter werden Brüder, weibliche Schwestern.'),btn('Nochmal',function(){order=shuffle(GENDER); gi=0; gs=0; g();},'primary'));
+      gbox.replaceChildren(h('h3',null,'Fratello oder sorella?'),h('p',null,gs+' von '+order.length+' richtig. Franziskus folgt der Grammatik: männliche Wörter werden Brüder, weibliche Schwestern.'),btn('Nochmal',function(){order=mix(); gi=0; gs=0; g();},'primary'));
       return;
     }
-    var it=order[gi], done=false;
+    var it=GENDER[order[gi]], done=false;
     var msg=h('div',{class:'msg','aria-live':'polite'});
     var nb=h('button',{type:'button',class:'btn primary',style:'display:none',onclick:function(){gi++; g();}},'Weiter →');
     var bs=['fratello','sorella'].map(function(x){
       return h('button',{type:'button',class:'opt',onclick:function(e){
         if(done) return; done=true;
         var ok=x===it[1], b=e.currentTarget;
-        b.classList.add(ok?'ok':'bad'); if(ok){gs++; addPts(1,b);}
+        b.classList.add(ok?'ok':'bad'); if(ok) gs++;
+        next=gi+1; store(next);
+        if(ok) addPts(1,b);
         bs.forEach(function(y){y.disabled=true;});
         msg.replaceChildren(pickOne(ok?GOOD:BAD),h('small',null,it[0]+' → im Original: '+it[2]));
         speak(it[2]); nb.style.display='';
@@ -778,7 +914,10 @@ function vList(v){
       return h('button',{type:'button',class:'chip'+(c.id===cat?' on':''),onclick:function(){cat=c.id; draw();}},c.icon+' '+c.name);
     }));
   }
+  var o=S.m.list;
+  if(o&&typeof o.q==='string'&&isCat(o.cat)){ q=o.q; cat=o.cat; search.value=q; }
   function draw(){
+    keep('list',{q:q,cat:cat});
     chips();
     var rows=WORDS.filter(function(w){
       return (cat==='all'||w.cat===cat)&&(!q||w.it.toLowerCase().indexOf(q)>-1||w.de.toLowerCase().indexOf(q)>-1);
@@ -802,14 +941,63 @@ function vList(v){
   draw();
 }
 
+/* ---------- Datenschutz ---------- */
+function vPrivacy(v){
+  var armed=false;
+  var del=btn('Name und alle Daten löschen',function(){
+    if(!armed){ armed=true; del.textContent='Wirklich alles löschen? Nochmal klicken.'; setTimeout(function(){armed=false; del.textContent='Name und alle Daten löschen';},4000); return; }
+    S=blank(); save(); header(); show('home');
+  },'primary');
+  v.appendChild(h('h2',null,'Datenschutz & meine Daten'));
+  v.appendChild(h('section',{class:'card'},
+    h('h3',null,'Was gespeichert wird'),
+    h('p',null,'Im lokalen Speicher deines Browsers (localStorage): dein frei gewählter Nutzername (falls du einen angibst), Punkte, gelernte Wörter und der Zwischenstand der Übungen, einschließlich deines Suchbegriffs in der Wortliste und der letzten Seitenposition.'),
+    h('p',null,'Diese Lernseite schickt davon nichts an einen Server. Sie setzt keine Cookies, nutzt kein Tracking und lädt nichts von Drittanbietern. Die Speicherung dient allein dazu, dass du dort weitermachen kannst, wo du aufgehört hast.')
+  ));
+  v.appendChild(h('section',{class:'card'},
+    h('h3',null,'Gut zu wissen'),
+    h('p',null,'Der Stand gilt nur für diesen Browser auf diesem Gerät. Wer denselben Browser benutzt, sieht ihn auch. Im privaten Modus, beim Löschen der Browserdaten oder (z. B. bei Safari) nach längerer Pause kann er verloren gehen.'),
+    h('p',null,'Die Seite wird über GitHub Pages ausgeliefert. Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse; Näheres steht in der Datenschutzerklärung von GitHub.'),
+    h('p',null,'Beim Anhören nutzt die Seite die Sprachausgabe deines Browsers, möglichst mit einer Stimme auf dem Gerät. Manche Browser verwenden dafür einen Online-Dienst; übergeben werden nur die italienischen Kurstexte, nie dein Name.')
+  ));
+  v.appendChild(h('section',{class:'card'},
+    h('h3',null,'Deine Daten auf diesem Gerät'),
+    h('p',null,'Nutzername: '+(S.name||'keiner')+' · Punkte: '+S.pts+' · Gelernte Wörter: '+Object.keys(S.known).length),
+    canStore?null:h('p',null,h('b',null,'Dein Browser lässt das Speichern gerade nicht zu.')),
+    h('div',{class:'row'},del,btn('Zurück zum Start',function(){show('home');}))
+  ));
+}
+
 /* ---------- Start ---------- */
 var rs=document.getElementById('reset'), armed=false;
 rs.addEventListener('click',function(){
-  if(!armed){ armed=true; rs.textContent='Wirklich alles löschen? Nochmal klicken.'; setTimeout(function(){armed=false; rs.textContent='Fortschritt zurücksetzen';},4000); return; }
-  S={pts:0,known:{}}; save(); header(); armed=false; rs.textContent='Fortschritt zurücksetzen'; show(curTab);
+  if(!armed){ armed=true; rs.textContent='Punkte und Zwischenstand löschen? Nochmal klicken.'; setTimeout(function(){armed=false; rs.textContent='Fortschritt zurücksetzen';},4000); return; }
+  var name=S.name; S=blank(); S.name=name; save(); header(); armed=false; rs.textContent='Fortschritt zurücksetzen'; show('home');
 });
+document.getElementById('privacy').addEventListener('click',function(){ show('privacy'); });
+
+/* Seitenposition merken */
+var timer=null;
+function remember(){
+  clearTimeout(timer); timer=null;
+  if(curTab!==S.tab||!hasData()) return;
+  S.y=Math.round(window.scrollY); save();
+}
+window.addEventListener('scroll',function(){ if(!timer) timer=setTimeout(remember,300); },{passive:true});
+window.addEventListener('pagehide',remember);
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') remember(); });
+try{ history.scrollRestoration='manual'; }catch(e){}
+
 try{ if('speechSynthesis' in window) speechSynthesis.getVoices(); }catch(e){}
-header(); show('home');
+header();
+(function resume(){
+  var tab=S.tab, y=S.y;
+  show(tab);
+  if(curTab==='home') return;
+  var label=TABS.filter(function(t){return t.id===curTab;})[0].label;
+  document.getElementById('back').replaceChildren(h('div',{class:'callout'},'Bentornato'+(S.name?', '+S.name:'')+'! Hier geht es weiter: '+label+'.'));
+  window.scrollTo(0,y); S.y=y; save();
+})();
 window.__pp={WORDS:WORDS,PH:PH,show:show,TABS:TABS};
 })();
 </script>
