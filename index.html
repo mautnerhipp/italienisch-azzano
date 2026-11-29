@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Italienisch mit Franziskus</title>
+<style>
+:root{
+  --cream:#F8F0DE; --paper:#FFF9EC; --sand:#E6D5AE; --habit:#6A4630; --ink:#3A2A1F;
+  --terra:#A9532B; --terra-soft:#F0CDB4; --olive:#667042; --olive-soft:#DDE2C2;
+  --sky:#6F9BB3; --sky-soft:#D8E8F0; --gold:#E2A32B; --ok:#4F7A3A; --bad:#B3402A; --r:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink);
+  background:radial-gradient(1100px 520px at 50% -140px,#FBE3A6 0,rgba(251,227,166,0) 70%),linear-gradient(var(--cream),#EFE0BD) fixed;
+  min-height:100vh;
+}
+h1,h2,h3,.serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; letter-spacing:.2px}
+h2{margin:.2rem 0 .6rem; font-size:1.7rem; color:var(--habit)}
+h3{margin:.2rem 0 .4rem; color:var(--habit)}
+p{margin:.4rem 0 .8rem}
+.wrap-all{max-width:900px; margin:0 auto; padding:0 14px 40px}
+header{display:flex; align-items:center; gap:14px; padding:18px 4px 6px}
+header .sunbox{width:74px; height:74px; flex:none}
+header h1{margin:0; font-size:2.1rem; line-height:1.05; color:var(--habit)}
+header .sub{margin:.1rem 0 0; color:var(--terra); font-weight:600}
+header .stats{margin-left:auto; text-align:right; font-size:.9rem; color:var(--habit)}
+header .stats b{display:block; font-size:1.25rem}
+.sunsvg line{stroke:var(--sand); transition:stroke .5s}
+.sunsvg line.lit{stroke:var(--gold)}
+.sunsvg .disc{fill:#F2C766; stroke:var(--gold); stroke-width:2}
+.sunsvg .face{fill:none; stroke:var(--habit); stroke-width:2.2; stroke-linecap:round}
+nav{display:flex; gap:6px; overflow-x:auto; padding:8px 2px 10px; scrollbar-width:thin}
+nav button{
+  flex:none; border:2px solid transparent; background:rgba(255,249,236,.7); color:var(--habit);
+  padding:.45rem .8rem; border-radius:999px; font:inherit; font-size:.95rem; font-weight:600; cursor:pointer;
+}
+nav button[aria-current="page"]{background:var(--habit); color:#fff; border-color:var(--habit)}
+nav button:hover{border-color:var(--terra)}
+main{min-height:60vh}
+.card{
+  background:var(--paper); border:1px solid var(--sand); border-radius:var(--r); padding:18px 20px;
+  box-shadow:0 2px 0 var(--sand),0 10px 24px -14px rgba(106,70,48,.45); margin:0 0 16px;
+}
+.hero{background:linear-gradient(135deg,var(--paper),#FCEBC4)}
+.hero h2{font-size:2rem}
+.muted{color:#7a6552; font-size:.92rem}
+.row{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:.6rem 0}
+.row.center{justify-content:center}
+.btn{
+  font:inherit; font-weight:600; padding:.6rem 1.1rem; border-radius:999px; border:2px solid var(--habit);
+  background:var(--paper); color:var(--habit); cursor:pointer; transition:transform .12s, background .15s;
+}
+.btn:hover{transform:translateY(-1px); background:#FFF3D6}
+.btn.primary{background:var(--terra); border-color:var(--terra); color:#fff}
+.btn.primary:hover{background:#94451F}
+.btn.olive{background:var(--olive); border-color:var(--olive); color:#fff}
+.btn.big{padding:.9rem 1.2rem; font-size:1.05rem; border-radius:var(--r)}
+.btn.small{padding:.3rem .7rem; font-size:.85rem}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid var(--sky); outline-offset:2px}
+.chips{display:flex; gap:6px; flex-wrap:wrap; margin:.2rem 0 .8rem}
+.chip{font:inherit; font-size:.9rem; padding:.3rem .75rem; border-radius:999px; border:2px solid var(--sand); background:var(--paper); color:var(--habit); cursor:pointer}
+.chip.on{background:var(--olive); border-color:var(--olive); color:#fff}
+.grid{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.mod{text-align:left; cursor:pointer; font:inherit; color:inherit; border:1px solid var(--sand); background:var(--paper); border-radius:var(--r); padding:14px 16px; transition:transform .15s, box-shadow .15s}
+.mod:hover{transform:translateY(-3px); box-shadow:0 10px 18px -12px rgba(106,70,48,.6)}
+.mod .ic{font-size:1.8rem}
+.mod b{display:block; color:var(--habit); font-size:1.1rem}
+.mod span.d{color:#7a6552; font-size:.92rem}
+.world{display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-top:1px dashed var(--sand)}
+.world:first-of-type{border-top:0}
+.world .ic{font-size:1.5rem}
+.flash{
+  min-height:220px; border-radius:var(--r); border:2px solid var(--habit); background:linear-gradient(#FFFDF6,#FBEFD2);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:22px; cursor:pointer; user-select:none;
+}
+.flash.known{border-color:var(--ok)}
+.flash .big{font-size:2.3rem; font-weight:700; color:var(--habit); line-height:1.15}
+.flash .ex{margin-top:.9rem; font-style:italic; color:var(--terra); font-size:1.05rem}
+.flash .exde{color:#7a6552; font-size:.95rem}
+.flipanim{animation:flip .35s ease-out}
+@keyframes flip{from{transform:rotateX(80deg); opacity:.3}to{transform:none; opacity:1}}
+.opts{display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); margin:.8rem 0}
+.opt{font:inherit; font-size:1.05rem; padding:.85rem .9rem; border-radius:12px; border:2px solid var(--sand); background:#FFFDF6; color:var(--ink); cursor:pointer; transition:transform .12s, border-color .15s}
+.opt:hover:not([disabled]){border-color:var(--terra); transform:translateY(-2px)}
+.opt.ok{background:var(--olive-soft); border-color:var(--ok); animation:bounce .45s}
+.opt.bad{background:#F6D9D0; border-color:var(--bad); animation:shake .35s}
+.opt.reveal{border-color:var(--ok)}
+@keyframes bounce{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.prompt{font-size:2rem; font-weight:700; color:var(--habit); text-align:center; margin:.4rem 0 .2rem}
+.sentence{font-size:1.35rem; text-align:center; margin:.6rem 0}
+.gap{display:inline-block; min-width:90px; border-bottom:3px solid var(--terra); color:transparent; text-align:center}
+.gap.filled{color:var(--ok); font-weight:700}
+.msg{min-height:1.6rem; text-align:center; font-weight:600; color:var(--habit)}
+.msg small{display:block; font-weight:400; color:#7a6552}
+.bar{height:10px; border-radius:99px; background:var(--sand); overflow:hidden; margin:.3rem 0 .8rem}
+.bar i{display:block; height:100%; background:linear-gradient(90deg,var(--gold),var(--terra)); transition:width .3s}
+.mem{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:.8rem 0}
+@media(min-width:620px){.mem{grid-template-columns:repeat(4,1fr)}}
+.tile{
+  min-height:84px; border-radius:12px; border:2px solid var(--habit); background:var(--habit); color:#fff; font:inherit; font-size:1.02rem; font-weight:600;
+  cursor:pointer; padding:6px; transition:transform .15s, background .2s;
+}
+.tile.hidden::before{content:"☀︎"; font-size:1.7rem; color:var(--gold)}
+.tile.open{background:#FFFDF6; color:var(--ink); border-color:var(--terra)}
+.tile.done{background:var(--olive-soft); color:var(--ink); border-color:var(--ok); cursor:default}
+.tile.it.open,.tile.it.done{font-family:"Iowan Old Style",Georgia,serif}
+.zone{min-height:62px; border:2px dashed var(--sand); border-radius:12px; padding:8px; display:flex; flex-wrap:wrap; gap:8px; margin:.6rem 0; background:#FFFDF6}
+.zone.shake{animation:shake .35s}
+.zone.good{border-color:var(--ok); background:var(--olive-soft)}
+.word{font:inherit; font-size:1.05rem; padding:.4rem .8rem; border-radius:10px; border:2px solid var(--habit); background:var(--paper); color:var(--habit); cursor:pointer; font-weight:600}
+.word[disabled]{opacity:.25; cursor:default}
+.plist{display:grid; gap:0}
+.pr{display:grid; grid-template-columns:1fr 1fr auto; gap:10px; align-items:center; padding:8px 0; border-top:1px dashed var(--sand)}
+.pr:first-child{border-top:0}
+.pr b{color:var(--habit)}
+@media(max-width:560px){.pr{grid-template-columns:1fr auto}.pr .de{grid-column:1; order:3}}
+.stanza{border-left:5px solid var(--gold); padding:4px 0 4px 14px; margin:14px 0}
+.stanza p{margin:.1rem 0}
+.stanza .it{font-family:"Iowan Old Style",Georgia,serif; font-size:1.12rem}
+.stanza .de{color:var(--olive); margin-top:.5rem; font-size:.98rem}
+.tbl{width:100%; border-collapse:collapse; font-size:.97rem}
+.tbl th{text-align:left; color:var(--habit); border-bottom:2px solid var(--sand); padding:6px 4px; font-size:.85rem; text-transform:uppercase; letter-spacing:.4px}
+.tbl td{padding:6px 4px; border-bottom:1px dashed var(--sand); vertical-align:top}
+.tbl td.k{color:var(--ok); text-align:center}
+input[type=search]{font:inherit; padding:.55rem .9rem; border-radius:999px; border:2px solid var(--sand); background:#FFFDF6; width:100%; max-width:340px}
+.callout{background:var(--sky-soft); border-left:5px solid var(--sky); border-radius:10px; padding:10px 14px; margin:.8rem 0; font-size:.97rem}
+.spark{position:fixed; z-index:50; pointer-events:none; font-size:1.3rem; animation:rise .95s ease-out forwards}
+@keyframes rise{from{transform:translateY(0) scale(.7); opacity:1}to{transform:translateY(-70px) scale(1.2); opacity:0}}
+footer{margin-top:24px; text-align:center; color:#7a6552; font-size:.88rem}
+footer .btn{margin-top:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+@media(max-width:520px){header h1{font-size:1.7rem} header .sunbox{width:58px;height:58px} .prompt{font-size:1.7rem} .flash .big{font-size:1.9rem}}
+</style>
+</head>
+<body>
+<div class="wrap-all">
+  <header>
+    <div class="sunbox" id="sun" aria-hidden="true"></div>
+    <div>
+      <h1 class="serif">Piano piano</h1>
+      <p class="sub">Italienisch mit Franziskus von Assisi</p>
+    </div>
+    <div class="stats" aria-live="polite"><b id="pts">0</b><span id="lvl">Alba</span><br><span id="kn">0/100 Wörter</span></div>
+  </header>
+  <nav id="nav" aria-label="Module"></nav>
+  <main id="view"><noscript>Bitte JavaScript aktivieren, damit das Lernmodul läuft.</noscript></main>
+  <footer>
+    <div>Pace e bene! · Fortschritt wird nur in diesem Browser gespeichert.</div>
+    <button class="btn small" id="reset">Fortschritt zurücksetzen</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Daten: 5 Welten x 20 Wörter = 100 ---------- */
+/* Eintrag: [Italienisch, Deutsch, Satz mit {Lücke}, Satz auf Deutsch] */
+var RAW=[
+{id:"natura",name:"Natur & Cantico",icon:"☀️",blurb:"Sonne, Wind, Wasser, Feuer – das Vokabular des Sonnengesangs, direkt vor der Haustür.",w:[
+["il sole","die Sonne","Il {sole} sorge sopra gli ulivi.","Die Sonne geht über den Olivenbäumen auf."],
+["la luna","der Mond","Stasera la {luna} è piena.","Heute Abend ist Vollmond."],
+["la stella","der Stern","Guarda, una {stella} cadente!","Schau, eine Sternschnuppe!"],
+["il vento","der Wind","Oggi c'è molto {vento} sulla costa.","Heute ist viel Wind an der Küste."],
+["l'acqua","das Wasser","Una bottiglia d'{acqua}, per favore.","Eine Flasche Wasser, bitte."],
+["il fuoco","das Feuer","La sera accendiamo il {fuoco} in giardino.","Abends machen wir im Garten Feuer an."],
+["la terra","die Erde","Amo il profumo della {terra} dopo la pioggia.","Ich liebe den Duft der Erde nach dem Regen."],
+["il cielo","der Himmel","Il {cielo} della Puglia è azzurro.","Der Himmel Apuliens ist azurblau."],
+["la nuvola","die Wolke","Non c'è una {nuvola} in cielo.","Es ist keine Wolke am Himmel."],
+["il fiore","die Blume","Un {fiore} sul tavolo cambia tutta la stanza.","Eine Blume auf dem Tisch verändert den ganzen Raum."],
+["l'erba","das Gras","I bambini giocano sull'{erba}.","Die Kinder spielen auf dem Gras."],
+["il frutto","die Frucht","Questo {frutto} è dolce e maturo.","Diese Frucht ist süß und reif."],
+["la notte","die Nacht","Buona {notte} e sogni d'oro!","Gute Nacht und süße Träume!"],
+["il giorno","der Tag","Ogni {giorno} è un dono.","Jeder Tag ist ein Geschenk."],
+["la pioggia","der Regen","Con la {pioggia} restiamo nello studio.","Bei Regen bleiben wir im Atelier."],
+["il mare","das Meer","Dalla terrazza si vede il {mare}.","Von der Terrasse sieht man das Meer."],
+["l'albero","der Baum","Sotto l'{albero} fa fresco.","Unter dem Baum ist es kühl."],
+["l'uccello","der Vogel","Un {uccello} canta sul ramo.","Ein Vogel singt auf dem Ast."],
+["la montagna","der Berg","In estate andiamo in {montagna}.","Im Sommer fahren wir in die Berge."],
+["la luce","das Licht","La {luce} del mattino è perfetta per dipingere.","Das Morgenlicht ist perfekt zum Malen."]
+]},
+{id:"atelier",name:"Atelier & Skulptur",icon:"🗿",blurb:"Marmor, Meißel, Pinsel, Leinwand – für Kurse, Werkstatt und Ausstellung.",w:[
+["il marmo","der Marmor","Il {marmo} di Carrara è famoso in tutto il mondo.","Der Marmor von Carrara ist weltberühmt."],
+["lo scalpello","der Meißel","Con lo {scalpello} tolgo la pietra che non serve.","Mit dem Meißel nehme ich den Stein weg, den es nicht braucht."],
+["il martello","der Hammer","Il {martello} è pesante, ma la mano deve essere leggera.","Der Hammer ist schwer, aber die Hand muss leicht sein."],
+["la scultura","die Skulptur","Questa {scultura} nasce da un solo blocco.","Diese Skulptur entsteht aus einem einzigen Block."],
+["lo scultore","der Bildhauer","Lo {scultore} lavora ogni mattina.","Der Bildhauer arbeitet jeden Morgen."],
+["il blocco","der Block","Ogni {blocco} nasconde una forma.","Jeder Block verbirgt eine Form."],
+["la polvere","der Staub","Dopo il corso c'è {polvere} dappertutto.","Nach dem Kurs liegt überall Staub."],
+["il laboratorio","die Werkstatt","Il {laboratorio} apre alle nove.","Die Werkstatt öffnet um neun."],
+["il colore","die Farbe","Che bel {colore}!","Was für eine schöne Farbe!"],
+["il pennello","der Pinsel","Mi serve un {pennello} più grande.","Ich brauche einen größeren Pinsel."],
+["la tela","die Leinwand","La {tela} è grande due metri.","Die Leinwand ist zwei Meter groß."],
+["il quadro","das Bild","Questo {quadro} è ancora bagnato.","Dieses Bild ist noch nass."],
+["la pietra","der Stein","Sento la {pietra} sotto le dita.","Ich spüre den Stein unter den Fingern."],
+["la forma","die Form","La {forma} cambia a ogni colpo.","Die Form verändert sich mit jedem Schlag."],
+["il disegno","die Zeichnung","Prima faccio un {disegno}.","Zuerst mache ich eine Zeichnung."],
+["l'artista","der Künstler","L'{artista} dipinge da molti anni.","Der Künstler malt seit vielen Jahren."],
+["la mostra","die Ausstellung","La {mostra} apre sabato alle sei.","Die Ausstellung öffnet am Samstag um sechs."],
+["il corso","der Kurs","Il {corso} di scultura dura una settimana.","Der Bildhauerkurs dauert eine Woche."],
+["la mano","die Hand","Dammi una {mano}, per favore!","Gib mir bitte eine Hand (hilf mir)!"],
+["l'opera","das Werk","Ogni {opera} racconta una storia.","Jedes Werk erzählt eine Geschichte."]
+]},
+{id:"alltag",name:"Alltag & Bar",icon:"☕",blurb:"Kaffee, Markt, Zug, Rechnung – damit du morgen früh schon bestellen kannst.",w:[
+["il caffè","der Kaffee","Un {caffè}, per favore.","Einen Kaffee, bitte."],
+["il pane","das Brot","Il {pane} è ancora caldo.","Das Brot ist noch warm."],
+["il vino","der Wein","Un bicchiere di {vino} rosso, grazie.","Ein Glas Rotwein, danke."],
+["il conto","die Rechnung","Il {conto}, per favore.","Die Rechnung, bitte."],
+["il mercato","der Markt","Il {mercato} è aperto il sabato mattina.","Der Markt ist samstagvormittags geöffnet."],
+["il telefono","das Telefon","Il {telefono} è senza batteria.","Das Telefon hat keinen Akku mehr."],
+["il negozio","das Geschäft","Il {negozio} è chiuso per pranzo.","Das Geschäft ist über Mittag geschlossen."],
+["la strada","die Straße","Questa {strada} porta al mare.","Diese Straße führt ans Meer."],
+["la piazza","der Platz","Ci vediamo in {piazza} alle sette.","Wir sehen uns um sieben auf dem Platz."],
+["il treno","der Zug","Il {treno} per Firenze è in ritardo.","Der Zug nach Florenz hat Verspätung."],
+["la stazione","der Bahnhof","Scusi, dov'è la {stazione}?","Entschuldigung, wo ist der Bahnhof?"],
+["la chiave","der Schlüssel","Ho perso la {chiave} di casa.","Ich habe den Haustürschlüssel verloren."],
+["il biglietto","die Fahrkarte","Un {biglietto} per Lecce, per favore.","Eine Fahrkarte nach Lecce, bitte."],
+["la colazione","das Frühstück","La {colazione} è compresa nel prezzo.","Das Frühstück ist im Preis inbegriffen."],
+["il pranzo","das Mittagessen","Il {pranzo} è pronto!","Das Mittagessen ist fertig!"],
+["la cena","das Abendessen","Stasera la {cena} è sulla terrazza.","Heute Abend ist das Abendessen auf der Terrasse."],
+["il formaggio","der Käse","Mi piace il {formaggio} con il miele.","Ich mag Käse mit Honig."],
+["l'olio","das Öl","L'{olio} nuovo è verde e piccante.","Das neue Öl ist grün und scharf-pfeffrig."],
+["il pomodoro","die Tomate","Un {pomodoro} maturo non ha bisogno di niente.","Eine reife Tomate braucht nichts weiter."],
+["la borsa","die Tasche","La {borsa} è sulla sedia.","Die Tasche liegt auf dem Stuhl."]
+]},
+{id:"reise",name:"Reisen & Wohnen",icon:"🏡",blurb:"Ankommen, einchecken, Gäste empfangen – vom Flughafen bis zum Balkon.",w:[
+["la casa","das Haus","Benvenuti nella nostra {casa}!","Willkommen in unserem Haus!"],
+["la camera","das Zimmer","La {camera} è luminosa e tranquilla.","Das Zimmer ist hell und ruhig."],
+["il letto","das Bett","Il {letto} è molto comodo.","Das Bett ist sehr bequem."],
+["la finestra","das Fenster","Apri la {finestra}, per favore: fa caldo.","Öffne bitte das Fenster: Es ist warm."],
+["la porta","die Tür","La {porta} è aperta.","Die Tür ist offen."],
+["il giardino","der Garten","Il {giardino} è pieno di limoni.","Der Garten ist voller Zitronen."],
+["la valigia","der Koffer","Ho preparato la {valigia}.","Ich habe den Koffer gepackt."],
+["l'aeroporto","der Flughafen","L'{aeroporto} di Brindisi è piccolo.","Der Flughafen von Brindisi ist klein."],
+["il viaggio","die Reise","Buon {viaggio}!","Gute Reise!"],
+["l'ospite","der Gast","L'{ospite} arriva domani.","Der Gast kommt morgen."],
+["la prenotazione","die Buchung","Ho una {prenotazione} a nome Rossi.","Ich habe eine Buchung auf den Namen Rossi."],
+["la vacanza","der Urlaub","Siamo in {vacanza} per una settimana.","Wir sind eine Woche im Urlaub."],
+["il balcone","der Balkon","Facciamo colazione sul {balcone}.","Wir frühstücken auf dem Balkon."],
+["la cucina","die Küche","La {cucina} è piccola ma pratica.","Die Küche ist klein, aber praktisch."],
+["il bagno","das Bad","Scusi, dov'è il {bagno}?","Entschuldigung, wo ist das Bad?"],
+["la vista","die Aussicht","Che {vista} meravigliosa!","Was für eine wunderbare Aussicht!"],
+["il tetto","das Dach","Il {tetto} è di tegole rosse.","Das Dach ist aus roten Ziegeln."],
+["l'albergo","das Hotel","L'{albergo} è in centro.","Das Hotel liegt im Zentrum."],
+["il paese","das Dorf","Il {paese} è piccolo e tranquillo.","Das Dorf ist klein und ruhig."],
+["la campagna","das Land","Viviamo in {campagna}, lontano dal rumore.","Wir leben auf dem Land, weit weg vom Lärm."]
+]},
+{id:"cuore",name:"Herz & Haltung",icon:"🕊️",blurb:"Brüder, Schwestern, Frieden, Dank – und die Verben, die das Cantico trägt.",w:[
+["il fratello","der Bruder","Per Francesco, il sole è un {fratello}.","Für Franziskus ist die Sonne ein Bruder."],
+["la sorella","die Schwester","Per Francesco, la luna è una {sorella}.","Für Franziskus ist der Mond eine Schwester."],
+["l'amico","der Freund","Un {amico} vero ti ascolta.","Ein echter Freund hört dir zu."],
+["la pace","der Frieden","Il saluto francescano è «{pace} e bene».","Der franziskanische Gruß lautet „Frieden und Gutes“."],
+["l'amore","die Liebe","Lo faccio con {amore}.","Ich tue es mit Liebe."],
+["la gioia","die Freude","Che {gioia} rivederti!","Was für eine Freude, dich wiederzusehen!"],
+["bello","schön","Il paesaggio è {bello}.","Die Landschaft ist schön."],
+["buono","gut, lecker","Questo pane è {buono}!","Dieses Brot ist lecker!"],
+["forte","stark","Il vento è {forte} oggi.","Der Wind ist heute stark."],
+["umile","demütig","L'acqua è {umile} e preziosa.","Das Wasser ist demütig und kostbar."],
+["prezioso","kostbar","Il tempo è {prezioso}.","Zeit ist kostbar."],
+["utile","nützlich","Questo attrezzo è molto {utile}.","Dieses Werkzeug ist sehr nützlich."],
+["lodare","loben","Voglio {lodare} il tuo lavoro.","Ich möchte deine Arbeit loben."],
+["ringraziare","danken","Vorrei {ringraziare} tutti.","Ich möchte allen danken."],
+["perdonare","verzeihen","Saper {perdonare} è una forza.","Verzeihen zu können ist eine Stärke."],
+["servire","dienen, servieren","Posso {servire} il caffè?","Darf ich den Kaffee servieren?"],
+["vivere","leben","Mi piace {vivere} con calma.","Ich lebe gern in Ruhe."],
+["amare","lieben","Bisogna {amare} quello che si fa.","Man muss lieben, was man tut."],
+["aiutare","helfen","Mi piace {aiutare} i bambini.","Ich helfe gern den Kindern."],
+["piano","langsam, leise","{Piano} piano si arriva lontano.","Langsam, langsam kommt man weit."]
+]}
+];
+
+var PH=[
+["Buongiorno!","Guten Tag! / Guten Morgen!"],
+["Buonasera!","Guten Abend!"],
+["Come stai?","Wie geht's dir?"],
+["Sto bene, grazie.","Mir geht's gut, danke."],
+["Piacere!","Freut mich!"],
+["Non capisco.","Ich verstehe nicht."],
+["Può parlare più piano?","Können Sie langsamer sprechen?"],
+["Come si dice in italiano?","Wie sagt man das auf Italienisch?"],
+["Quanto costa?","Was kostet das?"],
+["Il conto, per favore.","Die Rechnung, bitte."],
+["Dov'è la stazione?","Wo ist der Bahnhof?"],
+["Un caffè, per favore.","Einen Kaffee, bitte."],
+["Che bella giornata!","Was für ein schöner Tag!"],
+["Piano piano si arriva lontano.","Langsam, langsam kommt man weit."],
+["Pace e bene!","Frieden und Gutes! (franziskanischer Gruß)"],
+["Che meraviglia!","Wie wunderbar!"],
+["Non c'è problema.","Kein Problem."],
+["A presto!","Bis bald!"],
+["Buon appetito!","Guten Appetit!"],
+["Grazie mille!","Tausend Dank!"],
+["Può darmi una mano?","Können Sie mir helfen?"],
+["Ho prenotato una camera.","Ich habe ein Zimmer gebucht."],
+["Ci vediamo domani.","Wir sehen uns morgen."],
+["Lodato sii!","Gelobt seist du!"],
+["Con calma!","Immer mit der Ruhe!"],
+["Che bel lavoro!","Was für eine schöne Arbeit!"],
+["Mi piace molto.","Das gefällt mir sehr."]
+];
+
+var STZ=[
+["Altissimo, onnipotente, buon Signore,\ntue sono le lodi, la gloria, l'onore e ogni benedizione.\nSolo a te, Altissimo, convengono,\ne nessun uomo è degno di pronunciare il tuo nome.",
+ "Höchster, allmächtiger, guter Herr, dein sind das Lob, der Ruhm, die Ehre und jeder Segen. Dir allein, Höchster, gebühren sie, und kein Mensch ist würdig, deinen Namen auszusprechen."],
+["Lodato sii, mio Signore, con tutte le tue creature,\nspecialmente il signor fratello Sole,\nche è giorno, e tu ci illumini per mezzo suo.\nEd egli è bello e radioso con grande splendore:\ndi te, Altissimo, porta il segno.",
+ "Gelobt seist du, mein Herr, mit allen deinen Geschöpfen, besonders mit Herrn Bruder Sonne, der der Tag ist, und durch ihn schenkst du uns Licht. Er ist schön und strahlend in großem Glanz: von dir, Höchster, trägt er das Zeichen."],
+["Lodato sii, mio Signore, per sorella Luna e le stelle:\nin cielo le hai create luminose, preziose e belle.",
+ "Gelobt seist du, mein Herr, durch Schwester Mond und die Sterne: am Himmel hast du sie geschaffen, hell, kostbar und schön."],
+["Lodato sii, mio Signore, per fratello Vento,\nper l'aria, le nuvole, il cielo sereno e ogni tempo,\ncon cui dai sostentamento alle tue creature.",
+ "Gelobt seist du, mein Herr, durch Bruder Wind, durch Luft und Wolken, heiteren Himmel und jedes Wetter, durch das du deinen Geschöpfen Unterhalt gibst."],
+["Lodato sii, mio Signore, per sorella Acqua,\nche è molto utile, umile, preziosa e casta.",
+ "Gelobt seist du, mein Herr, durch Schwester Wasser, die sehr nützlich ist, demütig, kostbar und rein."],
+["Lodato sii, mio Signore, per fratello Fuoco,\ncon cui illumini la notte:\negli è bello, allegro, vigoroso e forte.",
+ "Gelobt seist du, mein Herr, durch Bruder Feuer, durch das du die Nacht erhellst: Er ist schön, fröhlich, kraftvoll und stark."],
+["Lodato sii, mio Signore, per nostra sorella madre Terra,\nche ci sostiene e ci governa\ne produce frutti diversi, con fiori colorati ed erba.",
+ "Gelobt seist du, mein Herr, durch unsere Schwester, Mutter Erde, die uns trägt und lenkt und vielfältige Früchte hervorbringt, mit bunten Blumen und Gras."],
+["Lodato sii, mio Signore, per quelli che perdonano per amore tuo\ne sopportano malattie e tribolazioni.\nBeati quelli che le sopporteranno in pace,\nperché da te, Altissimo, saranno incoronati.",
+ "Gelobt seist du, mein Herr, durch jene, die um deiner Liebe willen verzeihen und Krankheit und Bedrängnis ertragen. Selig, die sie in Frieden ertragen, denn von dir, Höchster, werden sie gekrönt."],
+["Lodato sii, mio Signore, per nostra sorella Morte corporale,\nda cui nessun uomo vivente può scappare:\nguai a quelli che moriranno in peccato mortale;\nbeati quelli che troverà nella tua santissima volontà,\nperché la morte seconda non farà loro male.",
+ "Gelobt seist du, mein Herr, durch unsere Schwester, den leiblichen Tod, dem kein lebender Mensch entrinnen kann: wehe denen, die in Todsünde sterben; selig, die er in deinem heiligsten Willen findet, denn der zweite Tod wird ihnen nichts antun."],
+["Lodate e benedite il mio Signore, ringraziatelo\ne servitelo con grande umiltà.",
+ "Lobt und preist meinen Herrn, danksagt und dient ihm in großer Demut."]
+];
+
+var GENDER=[
+["il sole","fratello","frate Sole"],
+["la luna","sorella","sora Luna"],
+["il vento","fratello","frate Vento"],
+["l'acqua","sorella","sor'Aqua"],
+["il fuoco","fratello","frate Focu"],
+["la morte","sorella","sora nostra Morte corporale"]
+];
+
+var RULE={
+  "il":"il – männlich, vor „normalem“ Konsonanten (il sole, il vento).",
+  "lo":"lo – männlich vor s+Konsonant, z, gn oder ps (lo scalpello, lo scultore).",
+  "la":"la – weiblich vor Konsonant (la luna, la terra).",
+  "l'":"l' – vor Vokal, männlich wie weiblich (l'acqua, l'albero)."
+};
+var GOOD=["Bravo!","Benissimo!","Perfetto!","Splendido!","Che bravo!","Magnifico!"];
+var BAD=["Quasi!","Piano piano…","Non importa!","Ci siamo quasi!","Riprova!"];
+var LEVELS=["Alba","Alba","Alba","Mattina","Mattina","Mattina","Mezzogiorno","Mezzogiorno","Mezzogiorno","Pomeriggio","Pomeriggio","Pomeriggio","Frate Sole ☀️"];
+
+/* ---------- Aufbereitung ---------- */
+var WORDS=[];
+RAW.forEach(function(c){
+  c.w.forEach(function(r,i){
+    var m=r[2].match(/\{(.+?)\}/);
+    var art=null, base=r[0];
+    var m2=r[0].match(/^(il|lo|la)\s+(.+)$/)||r[0].match(/^(l')(.+)$/);
+    if(m2){art=m2[1]; base=m2[2];}
+    WORDS.push({id:c.id+i, cat:c.id, it:r[0], de:r[1], sq:r[2], s:r[2].replace(/[{}]/g,''), sde:r[3],
+                blank:(m?m[1]:r[0]).toLowerCase(), art:art, base:base});
+  });
+});
+
+/* ---------- Helfer ---------- */
+function h(tag,attrs){
+  var e=document.createElement(tag);
+  if(attrs){ for(var k in attrs){ var v=attrs[k];
+    if(k==='class') e.className=v;
+    else if(k.slice(0,2)==='on') e.addEventListener(k.slice(2),v);
+    else if(v!==false && v!=null) e.setAttribute(k,v); } }
+  for(var i=2;i<arguments.length;i++) add(e,arguments[i]);
+  return e;
+}
+function add(e,c){
+  if(c==null||c===false) return;
+  if(Array.isArray(c)){ c.forEach(function(x){add(e,x);}); return; }
+  e.appendChild(c.nodeType?c:document.createTextNode(String(c)));
+}
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function sample(a,n){ return shuffle(a).slice(0,n); }
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function pickOne(a){ return a[Math.floor(Math.random()*a.length)]; }
+function catOf(id){ return RAW.filter(function(c){return c.id===id;})[0]; }
+function speak(t){
+  try{
+    if(!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(String(t).replace(/[{}]/g,''));
+    u.lang='it-IT'; u.rate=.85;
+    var vs=speechSynthesis.getVoices();
+    for(var i=0;i<vs.length;i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf('it')===0){ u.voice=vs[i]; break; } }
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function btn(label,fn,cls){ return h('button',{class:'btn '+(cls||''),type:'button',onclick:fn},label); }
+function ear(txt){ return h('button',{class:'btn small',type:'button','aria-label':'Anhören',title:'Anhören',onclick:function(e){e.stopPropagation(); speak(txt);}},'🔊'); }
+
+/* ---------- Fortschritt ---------- */
+var KEY='piano-piano-v1';
+var S={pts:0,known:{}};
+try{ var x=JSON.parse(localStorage.getItem(KEY)); if(x&&typeof x==='object'){ S.pts=x.pts|0; S.known=x.known||{}; } }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function rays(){ return Math.min(12,Math.floor(S.pts/8)); }
+function sunSVG(n){
+  var r='';
+  for(var i=0;i<12;i++){ r+='<line x1="50" y1="14" x2="50" y2="3" stroke-width="6" stroke-linecap="round" transform="rotate('+(i*30)+' 50 50)" class="'+(i<n?'lit':'')+'"/>'; }
+  return '<svg class="sunsvg" viewBox="0 0 100 100" width="100%" height="100%">'+r+
+    '<circle class="disc" cx="50" cy="50" r="26"/>'+
+    '<path class="face" d="M40 46 q3 -4 6 0 M54 46 q3 -4 6 0 M41 57 q9 9 18 0"/></svg>';
+}
+function header(){
+  document.getElementById('sun').innerHTML=sunSVG(rays());
+  document.getElementById('pts').textContent=S.pts+' ☀';
+  document.getElementById('lvl').textContent=LEVELS[rays()];
+  document.getElementById('kn').textContent=Object.keys(S.known).length+'/'+WORDS.length+' Wörter gelernt';
+}
+function burst(el){
+  try{
+    if(!el||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var r=el.getBoundingClientRect(), em=['☀️','🌿','🕊️','✨','🫒'];
+    for(var i=0;i<5;i++){
+      var s=h('span',{class:'spark','aria-hidden':'true'},pickOne(em));
+      s.style.left=(r.left+r.width/2+(Math.random()*70-35))+'px';
+      s.style.top=(r.top+r.height/2)+'px';
+      document.body.appendChild(s);
+      setTimeout((function(n){return function(){ if(n.parentNode) n.parentNode.removeChild(n); };})(s),1000);
+    }
+  }catch(e){}
+}
+function addPts(n,el){ if(n>0){ S.pts+=n; burst(el); } save(); header(); }
+
+/* ---------- Router ---------- */
+var view=document.getElementById('view'), nav=document.getElementById('nav'), curTab='home';
+var TABS=[
+ {id:'home',label:'Start',icon:'🌅',fn:vHome},
+ {id:'cards',label:'Karten',icon:'🃏',fn:vCards,desc:'Umdrehen, anhören, merken – 100 Wörter in fünf Welten.'},
+ {id:'memory',label:'Memory',icon:'🧩',fn:vMemory,desc:'Italienisch und Deutsch zusammenfinden.'},
+ {id:'quiz',label:'Quiz',icon:'🎯',fn:vQuiz,desc:'Lesen, übersetzen oder einfach nur hinhören.'},
+ {id:'gap',label:'Lücken',icon:'✏️',fn:vGap,desc:'Alltagssätze ergänzen.'},
+ {id:'article',label:'Artikel',icon:'🏷️',fn:vArticle,desc:'il, lo, la oder l\' – mit Merkregeln.'},
+ {id:'phrases',label:'Phrasen',icon:'💬',fn:vPhrases,desc:'Wortsalat mit festen Wendungen.'},
+ {id:'cantico',label:'Sonnengesang',icon:'🌞',fn:vCantico,desc:'Der Text in modernem Italienisch, Strophe für Strophe.'},
+ {id:'list',label:'Wortliste',icon:'📜',fn:vList,desc:'Alles auf einen Blick, mit CSV-Export.'}
+];
+function renderNav(){
+  nav.replaceChildren.apply(nav,TABS.map(function(t){
+    return h('button',{type:'button','aria-current':t.id===curTab?'page':false,onclick:function(){show(t.id);}},t.icon+' '+t.label);
+  }));
+}
+function show(id){
+  curTab=id;
+  try{ speechSynthesis.cancel(); }catch(e){}
+  var t=TABS.filter(function(x){return x.id===id;})[0];
+  renderNav(); view.replaceChildren(); t.fn(view);
+  window.scrollTo(0,0);
+}
+
+/* ---------- Start ---------- */
+function vHome(v){
+  var tip=pickOne(PH);
+  v.appendChild(h('section',{class:'card hero'},
+    h('h2',null,'Piano piano si arriva lontano.'),
+    h('p',null,'Italienisch in kleinen Happen: 100 Wörter aus fünf Lebenswelten, '+PH.length+' feste Wendungen und der Sonnengesang des Franziskus als roter Faden. Kein Druck, kein Zeitlimit. Jede richtige Antwort lässt einen Sonnenstrahl aufgehen.'),
+    h('div',{class:'row'},btn('Los geht\'s: Karten →',function(){show('cards');},'primary'),btn('Gleich spielen: Memory',function(){show('memory');}))
+  ));
+  v.appendChild(h('section',{class:'grid'},TABS.slice(1).map(function(t){
+    return h('button',{class:'mod',type:'button',onclick:function(){show(t.id);}},
+      h('span',{class:'ic','aria-hidden':'true'},t.icon),h('b',null,t.label),h('span',{class:'d'},t.desc));
+  })));
+  v.appendChild(h('section',{class:'card',style:'margin-top:16px'},
+    h('h3',null,'Fünf Welten – nah am echten Leben'),
+    RAW.map(function(c){ return h('div',{class:'world'},h('span',{class:'ic','aria-hidden':'true'},c.icon),h('div',null,h('b',null,c.name),h('div',{class:'muted'},c.blurb))); })
+  ));
+  v.appendChild(h('section',{class:'card'},
+    h('h3',null,'Satz des Tages'),
+    h('div',{class:'row'},h('span',{class:'serif',style:'font-size:1.4rem'},tip[0]),ear(tip[0])),
+    h('div',{class:'muted'},tip[1])
+  ));
+  v.appendChild(h('div',{class:'callout'},'Zur Sprache: Der Sonnengesang entstand um 1225 in der umbrischen Volkssprache, nicht auf Latein. Hier lernst du aber das heutige Italienisch – das Original und eine Fassung in modernem Italienisch findest du im Tab „Sonnengesang“.'));
+}
+
+/* ---------- Karten ---------- */
+function vCards(v){
+  var cat='all', deck=[], i=0, flip=false;
+  var bar=h('div',{class:'chips'}), stage=h('div');
+  v.appendChild(h('h2',null,'Karteikarten')); v.appendChild(bar); v.appendChild(stage);
+  function chips(){
+    bar.replaceChildren.apply(bar,[{id:'all',name:'Alle 100',icon:'🌻'}].concat(RAW).map(function(c){
+      return h('button',{type:'button',class:'chip'+(c.id===cat?' on':''),onclick:function(){cat=c.id; start();}},c.icon+' '+c.name);
+    }));
+  }
+  function start(){ deck=shuffle(WORDS.filter(function(w){return cat==='all'||w.cat===cat;})); i=0; flip=false; chips(); draw(false); }
+  function next(){ i=(i+1)%deck.length; flip=false; draw(false); }
+  function draw(anim){
+    var w=deck[i];
+    var done=deck.filter(function(d){return S.known[d.id];}).length;
+    var card=h('div',{class:'flash'+(S.known[w.id]?' known':'')+(anim?' flipanim':''),tabindex:'0',role:'button','aria-label':'Karte umdrehen',
+      onclick:function(){flip=!flip; draw(true);},
+      onkeydown:function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip=!flip; draw(true);} }},
+      flip? [h('div',{class:'big'},w.de),h('div',{class:'ex'},w.s),h('div',{class:'exde'},w.sde)]
+          : [h('div',{class:'big serif'},w.it),h('div',{class:'muted',style:'margin-top:.6rem'},'Tippen zum Umdrehen')]);
+    var know=btn('✓ Kann ich',function(){
+      if(!S.known[w.id]){ S.known[w.id]=1; addPts(1,know); }
+      next();
+    },'primary');
+    stage.replaceChildren(
+      h('p',{class:'muted'},'Karte '+(i+1)+' von '+deck.length+' · davon gelernt: '+done),
+      h('div',{class:'bar'},h('i',{style:'width:'+Math.round(done/deck.length*100)+'%'})),
+      card,
+      h('div',{class:'row center'},btn('🔊 Hören',function(){speak(w.it);}),btn('↻ Nochmal',next),know)
+    );
+  }
+  start();
+}
+
+/* ---------- Memory ---------- */
+function vMemory(v){
+  var cat='all', tiles, open, matched, moves, lock;
+  var bar=h('div',{class:'chips'}), stage=h('div');
+  v.appendChild(h('h2',null,'Memory')); v.appendChild(bar); v.appendChild(stage);
+  function chips(){
+    bar.replaceChildren.apply(bar,[{id:'all',name:'Alle',icon:'🌻'}].concat(RAW).map(function(c){
+      return h('button',{type:'button',class:'chip'+(c.id===cat?' on':''),onclick:function(){cat=c.id; start();}},c.icon+' '+c.name);
+    }));
+  }
+  function start(){
+    var pairs=sample(WORDS.filter(function(w){return cat==='all'||w.cat===cat;}),6);
+    tiles=shuffle(pairs.reduce(function(a,p){ a.push({k:p.id,t:p.it,l:'it'},{k:p.id,t:p.de,l:'de'}); return a; },[]));
+    open=[]; matched={}; moves=0; lock=false; chips(); draw();
+  }
+  function click(ix,el){
+    if(lock||matched[ix]||open.indexOf(ix)>-1) return;
+    open.push(ix);
+    if(tiles[ix].l==='it') speak(tiles[ix].t);
+    if(open.length===2){
+      moves++;
+      var a=tiles[open[0]], b=tiles[open[1]];
+      if(a.k===b.k){ matched[open[0]]=1; matched[open[1]]=1; open=[]; addPts(1,el); }
+      else { lock=true; draw(); setTimeout(function(){ open=[]; lock=false; draw(); },1000); return; }
+    }
+    draw();
+  }
+  function draw(){
+    var n=Object.keys(matched).length, won=n===tiles.length;
+    stage.replaceChildren(
+      h('p',{class:'muted'},'Züge: '+moves+' · Paare: '+(n/2)+' von '+(tiles.length/2)),
+      h('div',{class:'mem'},tiles.map(function(t,ix){
+        var st=matched[ix]?'done':(open.indexOf(ix)>-1?'open':'hidden');
+        return h('button',{type:'button',class:'tile '+t.l+' '+st,'aria-label':st==='hidden'?'Verdeckte Karte':t.t,onclick:function(e){click(ix,e.currentTarget);}},st==='hidden'?'':t.t);
+      })),
+      won? h('div',{class:'card hero'},h('h3',null,'Che meraviglia! Alle Paare gefunden.'),h('p',null,'In '+moves+' Zügen. (Ab 6 Zügen ist perfekt, ab 12 sehr gut.)'),btn('Neue Runde',function(){addPts(3); start();},'primary')) : null
+    );
+  }
+  start();
+}
+
+/* ---------- Quiz ---------- */
+function vQuiz(v){
+  var mode, qs, qi, score, streak;
+  function menu(){
+    v.replaceChildren(
+      h('h2',null,'Quiz'),
+      h('p',{class:'muted'},'Zehn Fragen pro Runde, ohne Zeitlimit. Bei jeder richtigen Antwort hörst du das Wort.'),
+      h('div',{class:'grid'},
+        h('button',{class:'btn big',type:'button',onclick:function(){go('itde');}},'🇮🇹 → 🇩🇪 Italienisch lesen'),
+        h('button',{class:'btn big',type:'button',onclick:function(){go('deit');}},'🇩🇪 → 🇮🇹 Italienisch finden'),
+        h('button',{class:'btn big',type:'button',onclick:function(){go('hear');}},'🔊 Nur hinhören')
+      )
+    );
+  }
+  function mk(w){
+    var pool=WORDS.filter(function(x){return x.cat===w.cat&&x.id!==w.id;});
+    return {w:w,opts:shuffle([w].concat(sample(pool,3)))};
+  }
+  function go(m){ mode=m; qs=sample(WORDS,10).map(mk); qi=0; score=0; streak=0; ask(); }
+  function ask(){
+    var q=qs[qi], done=false;
+    var lab=function(o){ return mode==='deit'?o.it:o.de; };
+    var prompt=mode==='itde'?q.w.it:(mode==='deit'?q.w.de:'🔊 Was hörst du?');
+    var msg=h('div',{class:'msg','aria-live':'polite'});
+    var nextB=h('button',{type:'button',class:'btn primary',style:'display:none',onclick:function(){ qi++; if(qi<qs.length) ask(); else end(); }},qi===qs.length-1?'Ergebnis →':'Weiter →');
+    var buttons=q.opts.map(function(o){
+      return h('button',{type:'button',class:'opt',onclick:function(e){ pick(o,e.currentTarget); }},lab(o));
+    });
+    function pick(o,b){
+      if(done) return; done=true;
+      var ok=o.id===q.w.id;
+      b.classList.add(ok?'ok':'bad');
+      if(!ok){ buttons[q.opts.indexOf(q.w)].classList.add('reveal'); }
+      buttons.forEach(function(x){x.disabled=true;});
+      if(ok){ score++; streak++; addPts(streak%5===0?2:1,b); } else streak=0;
+      msg.replaceChildren(pickOne(ok?GOOD:BAD)+(ok?'':' Richtig: '+lab(q.w)),h('small',null,q.w.it+' = '+q.w.de+' · '+q.w.s));
+      speak(q.w.it);
+      nextB.style.display='';
+    }
+    v.replaceChildren(
+      h('p',{class:'muted'},'Frage '+(qi+1)+' von '+qs.length+' · Richtige: '+score+(streak>1?' · Serie: '+streak+' 🔥':'')),
+      h('div',{class:'bar'},h('i',{style:'width:'+(qi/qs.length*100)+'%'})),
+      h('div',{class:'prompt serif'},prompt),
+      mode==='hear'? h('div',{class:'row center'},btn('🔊 Nochmal hören',function(){speak(q.w.it);})) : null,
+      h('div',{class:'opts'},buttons), msg, h('div',{class:'row center'},nextB)
+    );
+    if(mode==='hear') speak(q.w.it);
+  }
+  function end(){
+    var m=score>=9?'Splendido! Das war fast fehlerfrei.':(score>=6?'Bene! Das sitzt schon ziemlich gut.':'Piano piano – beim nächsten Mal sitzt mehr.');
+    v.replaceChildren(h('div',{class:'card hero'},h('h2',null,score+' von '+qs.length),h('p',null,m),
+      h('div',{class:'row'},btn('Nochmal',function(){go(mode);},'primary'),btn('Anderer Modus',menu))));
+  }
+  menu();
+}
+
+/* ---------- Lückentext ---------- */
+function vGap(v){
+  var qs, qi, score;
+  function start(){ qs=sample(WORDS,8); qi=0; score=0; ask(); }
+  function ask(){
+    var w=qs[qi], done=false;
+    var parts=w.sq.split(/\{.+?\}/), startCap=parts[0]==='';
+    var lab=function(o){ return startCap?cap(o):o; };
+    var pool=[]; WORDS.forEach(function(x){ if(x.cat===w.cat&&x.blank!==w.blank&&pool.indexOf(x.blank)<0) pool.push(x.blank); });
+    var opts=shuffle([w.blank].concat(sample(pool,3)));
+    var gap=h('span',{class:'gap'},'_____');
+    var msg=h('div',{class:'msg','aria-live':'polite'});
+    var nextB=h('button',{type:'button',class:'btn primary',style:'display:none',onclick:function(){ qi++; if(qi<qs.length) ask(); else end(); }},qi===qs.length-1?'Ergebnis →':'Weiter →');
+    var buttons=opts.map(function(o){ return h('button',{type:'button',class:'opt',onclick:function(e){ pick(o,e.currentTarget); }},lab(o)); });
+    function pick(o,b){
+      if(done) return; done=true;
+      var ok=o===w.blank;
+      b.classList.add(ok?'ok':'bad');
+      if(!ok) buttons[opts.indexOf(w.blank)].classList.add('reveal');
+      buttons.forEach(function(x){x.disabled=true;});
+      gap.textContent=lab(w.blank); gap.className='gap filled';
+      if(ok){ score++; addPts(1,b); }
+      msg.replaceChildren(pickOne(ok?GOOD:BAD),h('small',null,w.it+' = '+w.de));
+      speak(w.s); nextB.style.display='';
+    }
+    v.replaceChildren(
+      h('h2',null,'Lückentext'),
+      h('p',{class:'muted'},'Satz '+(qi+1)+' von '+qs.length+' · Richtige: '+score),
+      h('div',{class:'bar'},h('i',{style:'width:'+(qi/qs.length*100)+'%'})),
+      h('div',{class:'sentence serif'},parts[0],gap,parts[1]||''),
+      h('div',{class:'msg'},w.sde),
+      h('div',{class:'opts'},buttons), msg, h('div',{class:'row center'},nextB)
+    );
+  }
+  function end(){
+    v.replaceChildren(h('div',{class:'card hero'},h('h2',null,score+' von '+qs.length),
+      h('p',null,score>=7?'Perfetto! Du liest Italienisch schon wie ein Einheimischer.':'Bene! Je öfter du Sätze liest, desto leichter fallen die Lücken.'),
+      h('div',{class:'row'},btn('Nochmal',start,'primary'))));
+  }
+  start();
+}
+
+/* ---------- Artikel ---------- */
+function vArticle(v){
+  var N=WORDS.filter(function(w){return w.art;}), qs, qi, score;
+  function start(){ qs=sample(N,12); qi=0; score=0; ask(); }
+  function ask(){
+    var w=qs[qi], done=false;
+    var msg=h('div',{class:'msg','aria-live':'polite'});
+    var nextB=h('button',{type:'button',class:'btn primary',style:'display:none',onclick:function(){ qi++; if(qi<qs.length) ask(); else end(); }},qi===qs.length-1?'Ergebnis →':'Weiter →');
+    var A=["il","lo","la","l'"];
+    var buttons=A.map(function(a){ return h('button',{type:'button',class:'opt serif',style:'font-size:1.4rem',onclick:function(e){ pick(a,e.currentTarget); }},a); });
+    function pick(a,b){
+      if(done) return; done=true;
+      var ok=a===w.art;
+      b.classList.add(ok?'ok':'bad');
+      if(!ok) buttons[A.indexOf(w.art)].classList.add('reveal');
+      buttons.forEach(function(x){x.disabled=true;});
+      if(ok){ score++; addPts(1,b); }
+      msg.replaceChildren(pickOne(ok?GOOD:BAD)+' → '+w.it,h('small',null,RULE[w.art]));
+      speak(w.it); nextB.style.display='';
+    }
+    v.replaceChildren(
+      h('h2',null,'Artikel-Spiel'),
+      h('p',{class:'muted'},'Welcher Artikel passt? Wort '+(qi+1)+' von '+qs.length+' · Richtige: '+score),
+      h('div',{class:'bar'},h('i',{style:'width:'+(qi/qs.length*100)+'%'})),
+      h('div',{class:'prompt serif'},'… '+w.base),
+      h('div',{class:'msg'},'('+w.de+')'),
+      h('div',{class:'opts',style:'grid-template-columns:repeat(4,1fr)'},buttons), msg, h('div',{class:'row center'},nextB),
+      h('div',{class:'callout'},'Merkhilfe: Das deutsche Geschlecht hilft nur bedingt. „Il sole“ ist männlich, „die Sonne“ weiblich – genau darum nennt Franziskus die Sonne „Bruder“ und den Mond „Schwester“.')
+    );
+  }
+  function end(){
+    v.replaceChildren(h('div',{class:'card hero'},h('h2',null,score+' von '+qs.length),
+      h('p',null,score>=10?'Splendido! Die Artikel sitzen.':'Piano piano. Die Regel für „lo“ und „l\'“ ist der häufigste Stolperstein.'),
+      h('div',{class:'row'},btn('Nochmal',start,'primary'))));
+  }
+  start();
+}
+
+/* ---------- Phrasen / Wortsalat ---------- */
+function norm(t){ return t.toLowerCase().replace(/[.,!?¡«»…]/g,''); }
+function vPhrases(v){
+  var cur, toks, pool, placed;
+  var game=h('div',{class:'card'});
+  v.appendChild(h('h2',null,'Feste Wendungen'));
+  v.appendChild(game);
+  v.appendChild(h('div',{class:'card'},h('h3',null,'Alle '+PH.length+' Wendungen'),
+    h('div',{class:'plist'},PH.map(function(p){ return h('div',{class:'pr'},h('b',{class:'serif'},p[0]),h('span',{class:'de muted'},p[1]),ear(p[0])); }))));
+  function newQ(){
+    cur=pickOne(PH); toks=cur[0].split(' ');
+    var items=toks.map(function(t,i){return {t:t,i:i,used:false};}), tries=0, sh;
+    do{ sh=shuffle(items); tries++; } while(toks.length>1 && tries<12 && sh.map(function(x){return x.t;}).join(' ')===cur[0]);
+    pool=sh; placed=[]; draw(null);
+  }
+  function draw(state){
+    var zone=h('div',{class:'zone'+(state==='good'?' good':'')+(state==='bad'?' shake':''),'aria-live':'polite'},
+      placed.map(function(p){ return h('button',{type:'button',class:'word',title:'Entfernen',onclick:function(){ if(state==='good') return; p.used=false; placed.splice(placed.indexOf(p),1); draw(null); }},p.t); }));
+    game.replaceChildren(
+      h('h3',null,'Wortsalat'),
+      h('p',null,'Bring die Wörter in die richtige Reihenfolge: ',h('b',null,'„'+cur[1]+'“')),
+      zone,
+      h('div',{class:'row'},pool.map(function(p){ return h('button',{type:'button',class:'word',disabled:p.used,onclick:function(){ if(state==='good') return; p.used=true; placed.push(p); check(); }},p.t); })),
+      h('div',{class:'msg'},state==='good'?pickOne(GOOD)+' '+cur[0]:(state==='bad'?'Quasi! Tippe auf ein Wort in der oberen Zeile, um es zu entfernen.':'')),
+      h('div',{class:'row'},ear(cur[0]),btn(state==='good'?'Nächste →':'Anderer Satz',newQ,state==='good'?'primary':''))
+    );
+  }
+  function check(){
+    if(placed.length<toks.length){ draw(null); return; }
+    var ok=placed.map(function(p){return norm(p.t);}).join(' ')===toks.map(norm).join(' ');
+    draw(ok?'good':'bad');
+    if(ok){ speak(cur[0]); addPts(2,game); }
+  }
+  newQ();
+}
+
+/* ---------- Sonnengesang ---------- */
+function vCantico(v){
+  v.appendChild(h('h2',null,'Cantico delle creature'));
+  v.appendChild(h('p',null,'Der Sonnengesang in heutigem Italienisch. Lies zuerst, tippe dann auf „Deutsch“. Hörst du die Wiederholungen? „Lodato sii“ trägt das ganze Lied.'));
+  STZ.forEach(function(s,ix){
+    var de=h('div',{class:'de',style:'display:none'},s[1]), on=false;
+    var tgl=h('button',{type:'button',class:'btn small',onclick:function(){ on=!on; de.style.display=on?'':'none'; tgl.textContent=on?'Deutsch ausblenden':'Deutsch zeigen'; }},'Deutsch zeigen');
+    v.appendChild(h('div',{class:'stanza'},
+      h('div',{class:'it'},s[0].split('\n').map(function(l){return h('p',null,l);})),
+      de,
+      h('div',{class:'row'},ear(s[0].replace(/\n/g,' ')),tgl)
+    ));
+  });
+  var gbox=h('div',{class:'card'});
+  v.appendChild(gbox);
+  var order=shuffle(GENDER), gi=0, gs=0;
+  function g(){
+    if(gi>=order.length){
+      gbox.replaceChildren(h('h3',null,'Fratello oder sorella?'),h('p',null,gs+' von '+order.length+' richtig. Franziskus folgt der Grammatik: männliche Wörter werden Brüder, weibliche Schwestern.'),btn('Nochmal',function(){order=shuffle(GENDER); gi=0; gs=0; g();},'primary'));
+      return;
+    }
+    var it=order[gi], done=false;
+    var msg=h('div',{class:'msg','aria-live':'polite'});
+    var nb=h('button',{type:'button',class:'btn primary',style:'display:none',onclick:function(){gi++; g();}},'Weiter →');
+    var bs=['fratello','sorella'].map(function(x){
+      return h('button',{type:'button',class:'opt',onclick:function(e){
+        if(done) return; done=true;
+        var ok=x===it[1], b=e.currentTarget;
+        b.classList.add(ok?'ok':'bad'); if(ok){gs++; addPts(1,b);}
+        bs.forEach(function(y){y.disabled=true;});
+        msg.replaceChildren(pickOne(ok?GOOD:BAD),h('small',null,it[0]+' → im Original: '+it[2]));
+        speak(it[2]); nb.style.display='';
+      }},x);
+    });
+    gbox.replaceChildren(h('h3',null,'Fratello oder sorella?'),
+      h('div',{class:'prompt serif'},it[0]),
+      h('div',{class:'opts'},bs),msg,h('div',{class:'row center'},nb));
+  }
+  g();
+  v.appendChild(h('div',{class:'callout'},'Hinweis zur Textfassung: Das umbrische Original klingt anders („Laudato sie, mi\' Signore“). Die Fassung hier ist eine Übertragung ins heutige Italienisch; die deutsche Fassung ist eine eigene Übersetzung.'));
+}
+
+/* ---------- Wortliste ---------- */
+function vList(v){
+  var q='', cat='all';
+  var body=h('div'), search=h('input',{type:'search',placeholder:'Suchen (Italienisch oder Deutsch)…','aria-label':'Suchen',oninput:function(e){ q=e.target.value.toLowerCase(); draw(); }});
+  var bar=h('div',{class:'chips',style:'margin-top:.6rem'});
+  v.appendChild(h('h2',null,'Wortliste'));
+  v.appendChild(h('div',{class:'row'},search,btn('⬇ CSV herunterladen',csv)));
+  v.appendChild(bar); v.appendChild(body);
+  function chips(){
+    bar.replaceChildren.apply(bar,[{id:'all',name:'Alle',icon:'🌻'}].concat(RAW).map(function(c){
+      return h('button',{type:'button',class:'chip'+(c.id===cat?' on':''),onclick:function(){cat=c.id; draw();}},c.icon+' '+c.name);
+    }));
+  }
+  function draw(){
+    chips();
+    var rows=WORDS.filter(function(w){
+      return (cat==='all'||w.cat===cat)&&(!q||w.it.toLowerCase().indexOf(q)>-1||w.de.toLowerCase().indexOf(q)>-1);
+    });
+    body.replaceChildren(h('table',{class:'tbl'},
+      h('thead',null,h('tr',null,h('th',null,'Italienisch'),h('th',null,'Deutsch'),h('th',null,'Beispiel'),h('th',null,''),h('th',null,'✓'))),
+      h('tbody',null,rows.map(function(w){
+        return h('tr',null,h('td',null,h('b',{class:'serif'},w.it)),h('td',null,w.de),h('td',{class:'muted'},w.s),h('td',null,ear(w.it)),h('td',{class:'k'},S.known[w.id]?'✓':''));
+      }))),
+      h('p',{class:'muted'},rows.length+' Einträge'));
+  }
+  function csv(){
+    var qt=function(s){ return '"'+String(s).replace(/"/g,'""')+'"'; };
+    var rows=[['Kategorie','Italienisch','Deutsch','Beispiel','Beispiel (Deutsch)']];
+    WORDS.forEach(function(w){ rows.push([catOf(w.cat).name,w.it,w.de,w.s,w.sde]); });
+    PH.forEach(function(p){ rows.push(['Phrasen',p[0],p[1],'','']); });
+    var txt='﻿'+rows.map(function(r){return r.map(qt).join(';');}).join('\r\n');
+    var a=h('a',{href:URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'})),download:'piano-piano-wortliste.csv'});
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+  draw();
+}
+
+/* ---------- Start ---------- */
+var rs=document.getElementById('reset'), armed=false;
+rs.addEventListener('click',function(){
+  if(!armed){ armed=true; rs.textContent='Wirklich alles löschen? Nochmal klicken.'; setTimeout(function(){armed=false; rs.textContent='Fortschritt zurücksetzen';},4000); return; }
+  S={pts:0,known:{}}; save(); header(); armed=false; rs.textContent='Fortschritt zurücksetzen'; show(curTab);
+});
+try{ if('speechSynthesis' in window) speechSynthesis.getVoices(); }catch(e){}
+header(); show('home');
+window.__pp={WORDS:WORDS,PH:PH,show:show,TABS:TABS};
+})();
+</script>
+</body>
+</html>
